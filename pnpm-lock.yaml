@@ -245,7 +245,7 @@ importers:
         specifier: 7.10.1
         version: 7.10.1(@opentelemetry/api@1.10.0)
       hono:
-        specifier: ^4.13.22
+        specifier: ^4.13.23
         version: 4.13.23
       jose:
         specifier: ^6.2.18
