@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/Soli0222/hokan/compare/0.2.0...0.2.1) (2026-12-05)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency @types/node to ^26.6.11 ([#51](https://github.com/Soli0222/hokan/issues/51)) ([05d2f84](https://github.com/Soli0222/hokan/commit/05d2f84a738d94ac022cab80c9581a33dae05d32))
+* **deps:** update dependency hono to ^4.13.23 ([#54](https://github.com/Soli0222/hokan/issues/54)) ([1f713c0](https://github.com/Soli0222/hokan/commit/1f713c0b181c5a6e79cd0e23e3a6e086b54718a3))
+* **deps:** update dependency jose to ^6.2.19 ([#62](https://github.com/Soli0222/hokan/issues/62)) ([9baf9fb](https://github.com/Soli0222/hokan/commit/9baf9fb08a35db74a9ba371eda58a91bc8838544))
+* **deps:** update dependency react-router-dom to ^7.18.7 ([#49](https://github.com/Soli0222/hokan/issues/49)) ([81fc738](https://github.com/Soli0222/hokan/commit/81fc738d6e15b9d1e84d874f067f130c3ada5dca))
+* **deps:** update dependency recharts to ^3.11.3 ([#56](https://github.com/Soli0222/hokan/issues/56)) ([529d425](https://github.com/Soli0222/hokan/commit/529d425321ff89ebbdc00fe976fc8eebec8e79dd))
+* **deps:** update node.js to v26.14.0 ([#57](https://github.com/Soli0222/hokan/issues/57)) ([c9e7480](https://github.com/Soli0222/hokan/commit/c9e74801a98ef10f1766598073d5b7b784f07bc4))
+
 ## [0.2.0](https://github.com/Soli0222/hokan/compare/0.1.1...0.2.0) (2026-11-29)
 
 
