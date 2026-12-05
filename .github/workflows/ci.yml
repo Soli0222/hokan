@@ -69,7 +69,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -91,7 +91,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -113,7 +113,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -135,7 +135,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -156,7 +156,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -198,7 +198,7 @@ jobs:
         with:
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
@@ -231,7 +231,7 @@ jobs:
           package_json_file: head/package.json
           run_install: false
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26.13.1
           cache: pnpm
