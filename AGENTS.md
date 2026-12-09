@@ -11,7 +11,7 @@
 - `quantity > 1` の物品は一部だけの処分を許さない。一部だけ手放す場合はレコードを数量ごとに分割する運用とする。
 - 棚卸しセッションのエンティティは作らない。棚卸し対象は owned かつ未確認（lastConfirmedOn = NULL）または最終確認から180日超の物品のみ、lastConfirmedOn 古い順（NULL 先頭、同値は id 順）。
 - `get_sell_candidates` は necessity_tier が sub/dormant の物品のみ対象とし、essential/main/未設定は候補外とする。
-- 認証は外部 IdP（Keycloak）を使い、アプリ内に ID/PW を持たない。クライアント ID・スコープは環境変数で差し替え可能にする。認証無効化は信頼境界内に限る。
+- 認証は外部 IdP を使い、アプリ内に ID/PW を持たない。クライアント ID・issuer は環境変数で差し替え可能にする。認証無効化は信頼境界内に限る。
 
 ## Testing rules
 
