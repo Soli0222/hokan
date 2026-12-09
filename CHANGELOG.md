@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/Soli0222/hokan/compare/0.2.1...0.3.0) (2026-12-09)
+
+
+### 新機能
+
+* **mcp:** remove custom OAuth scopes requirement ([#72](https://github.com/Soli0222/hokan/issues/72)) ([cbd41e8](https://github.com/Soli0222/hokan/commit/cbd41e8b76303a676c472d427ecc46363ed4de1d))
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency jose to ^6.3.0 ([#71](https://github.com/Soli0222/hokan/issues/71)) ([4de98c3](https://github.com/Soli0222/hokan/commit/4de98c3bb0fbba5d1e2108d539a4cd231d9cde67))
+* **deps:** update dependency lucide-react to ^1.88.0 ([#40](https://github.com/Soli0222/hokan/issues/40)) ([6162594](https://github.com/Soli0222/hokan/commit/61625943bf87867b913912cfed97b996eb4e6172))
+* **deps:** update fontsource monorepo to ^5.3.2 ([#74](https://github.com/Soli0222/hokan/issues/74)) ([e3de2cb](https://github.com/Soli0222/hokan/commit/e3de2cb96d467e5e3578bb3a2373ad9d11a6b7d7))
+* **deps:** update opentelemetry-js monorepo to v0.302.0 ([#68](https://github.com/Soli0222/hokan/issues/68)) ([fc7a646](https://github.com/Soli0222/hokan/commit/fc7a6469931f4ee69f0a8eb2acf3f08caa58ef47))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.2 ([#69](https://github.com/Soli0222/hokan/issues/69)) ([1014b8d](https://github.com/Soli0222/hokan/commit/1014b8d77e924378af187c5786bad2dc560f9785))
+
 ## [0.2.1](https://github.com/Soli0222/hokan/compare/0.2.0...0.2.1) (2026-12-05)
 
 
