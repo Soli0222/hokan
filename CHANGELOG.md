@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/Soli0222/hokan/compare/0.3.0...0.3.1) (2026-12-12)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency hono to ^4.13.24 ([#82](https://github.com/Soli0222/hokan/issues/82)) ([c6cf539](https://github.com/Soli0222/hokan/commit/c6cf53940a23e90e60959263efd1afaa6af9e2ee))
+* **deps:** update node.js to v26.15.0 ([#75](https://github.com/Soli0222/hokan/issues/75)) ([50fe27e](https://github.com/Soli0222/hokan/commit/50fe27eb352e7cb66e4ace8a72c2bdd5f37ad2b9))
+
 ## [0.3.0](https://github.com/Soli0222/hokan/compare/0.2.1...0.3.0) (2026-12-09)
 
 
