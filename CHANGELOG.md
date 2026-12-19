@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.2](https://github.com/Soli0222/hokan/compare/0.3.1...0.3.2) (2026-12-19)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency @hono/node-server to ^2.1.13 ([#100](https://github.com/Soli0222/hokan/issues/100)) ([508636e](https://github.com/Soli0222/hokan/commit/508636e9507f1200453ed143a94b18458402963e))
+* **deps:** update dependency @types/node to ^26.6.12 ([#87](https://github.com/Soli0222/hokan/issues/87)) ([0c5807c](https://github.com/Soli0222/hokan/commit/0c5807c640f39e6eb9644a33877a46ded4a08a92))
+* **deps:** update dependency hono to ^4.13.26 ([#94](https://github.com/Soli0222/hokan/issues/94)) ([290c4de](https://github.com/Soli0222/hokan/commit/290c4ded86423ae0c8cb2487ecdc4c0a04b3b0cd))
+* **deps:** update dependency hono to ^4.13.27 ([#97](https://github.com/Soli0222/hokan/issues/97)) ([9471002](https://github.com/Soli0222/hokan/commit/9471002a4d993de6fa83c99877d889fe07d05125))
+* **deps:** update node.js to v26.15.1 ([#101](https://github.com/Soli0222/hokan/issues/101)) ([88cc505](https://github.com/Soli0222/hokan/commit/88cc505acfcf2d56b3df0c212be2c4ed8ac66c54))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.4 ([#76](https://github.com/Soli0222/hokan/issues/76)) ([0b1aeb9](https://github.com/Soli0222/hokan/commit/0b1aeb9200e924a5ec2cfca7d7f7fad75761968d))
+
 ## [0.3.1](https://github.com/Soli0222/hokan/compare/0.3.0...0.3.1) (2026-12-13)
 
 
