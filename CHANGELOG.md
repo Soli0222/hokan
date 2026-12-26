@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.3](https://github.com/Soli0222/hokan/compare/0.3.2...0.3.3) (2026-12-26)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency @modelcontextprotocol/sdk to ^1.32.3 ([#108](https://github.com/Soli0222/hokan/issues/108)) ([c05184b](https://github.com/Soli0222/hokan/commit/c05184b40ef953d3bc081360fdb2f4ef96493829))
+* **deps:** update dependency hono to ^4.13.28 ([#117](https://github.com/Soli0222/hokan/issues/117)) ([1e6bb0b](https://github.com/Soli0222/hokan/commit/1e6bb0b767ea805452cb973bd318da0b75fb11c3))
+* **deps:** update dependency lucide-react to ^1.94.0 ([#83](https://github.com/Soli0222/hokan/issues/83)) ([39a92fa](https://github.com/Soli0222/hokan/commit/39a92fa4bca26922c45073bb745a125c2d121890))
+* **deps:** update dependency lucide-react to ^1.95.0 ([#116](https://github.com/Soli0222/hokan/issues/116)) ([8b49610](https://github.com/Soli0222/hokan/commit/8b49610395ed02fb683ce46d4d00c8004e7c6688))
+* **deps:** update opentelemetry-js monorepo to v0.303.0 ([#106](https://github.com/Soli0222/hokan/issues/106)) ([6326736](https://github.com/Soli0222/hokan/commit/63267367a875dc51ce3b8cf195d68f5ed77b26e1))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.5 ([#105](https://github.com/Soli0222/hokan/issues/105)) ([b518837](https://github.com/Soli0222/hokan/commit/b518837b4f5a9d14d26a8400ffd9416eb5665520))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.6 ([#110](https://github.com/Soli0222/hokan/issues/110)) ([e5ca5cc](https://github.com/Soli0222/hokan/commit/e5ca5cce5d1016b56039987bfb674a153f520010))
+
 ## [0.3.2](https://github.com/Soli0222/hokan/compare/0.3.1...0.3.2) (2026-12-19)
 
 
