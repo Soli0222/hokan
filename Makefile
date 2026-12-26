@@ -1,6 +1,8 @@
 .PHONY: help version-set version-sync version-check test-db-up test-db-down lint typecheck test-unit test-integration test-e2e test-performance test-migration test-audit-stdout test-helm build build-docker \
 	act-lint act-typecheck act-test-unit act-test-integration act-test-e2e act-test-performance act-build act-all
 
+.PHONY: format-check
+
 PYTHON ?= python3
 
 RUNNER := node scripts/run-isolated-test.mjs
@@ -45,6 +47,9 @@ test-db-down: ## Stop test DB for a fixed slot (requires HOKAN_TEST_SLOT)
 
 lint: ## Run lint
 	pnpm lint
+
+format-check: ## Check formatting of root tooling configuration
+	pnpm exec prettier --check .prettierrc.json package.json
 
 typecheck: ## Run typecheck
 	pnpm --filter @hokan/db db:generate
