@@ -26,6 +26,10 @@
 | 型チェック | `make typecheck` |
 | ビルド | `make build` |
 
+外部認証なしの確認は `make test-unit` を使う。結合・E2E も隔離ランナーのテスト DB と mock IdP を使い、実アカウントやトークンは不要。
+
+`make format-check` はルートのパッケージ・整形設定を検査する。既存ソースの一括整形は行わず、必要なファイルだけを `pnpm exec prettier --write <file>` で整形できる。`lefthook install` は任意。
+
 ### テストを書くとき
 
 - 新規追加の前に既存ケースの拡張で足りるか確認する。E2E を追加する PR には実ブラウザが必要な理由を書く。同じ境界値を複数の層で網羅しない。
