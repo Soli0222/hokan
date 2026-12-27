@@ -1,6 +1,6 @@
 # hokan
 
-![Version: 0.7.0](https://img.shields.io/badge/Version-0.7.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.1.0-beta.4](https://img.shields.io/badge/AppVersion-2.1.0--beta.4-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.3.3](https://img.shields.io/badge/AppVersion-0.3.3-informational?style=flat-square)
 
 A Helm chart for the hokan asset ledger application
 
@@ -41,7 +41,7 @@ A Helm chart for the hokan asset ledger application
 | ingress.annotations | object | `{}` |  |
 | ingress.className | string | `""` |  |
 | ingress.enabled | bool | `false` |  |
-| ingress.hosts[0].host | string | `"example.tld"` |  |
+| ingress.hosts[0].host | string | `"hokan.pstr.space"` |  |
 | ingress.hosts[0].paths[0].path | string | `"/"` |  |
 | ingress.hosts[0].paths[0].pathType | string | `"Prefix"` |  |
 | ingress.tls | list | `[]` |  |
@@ -62,7 +62,10 @@ A Helm chart for the hokan asset ledger application
 | nodeSelector | object | `{}` |  |
 | podAnnotations | object | `{}` |  |
 | podLabels | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext.runAsGroup | int | `1000` |  |
+| podSecurityContext.runAsNonRoot | bool | `true` |  |
+| podSecurityContext.runAsUser | int | `1000` |  |
+| podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | postgresql.auth.database | string | `"hokan"` |  |
 | postgresql.auth.existingSecret | string | `""` |  |
 | postgresql.auth.existingSecretKey | string | `"POSTGRES_PASSWORD"` |  |
@@ -70,7 +73,7 @@ A Helm chart for the hokan asset ledger application
 | postgresql.enabled | bool | `true` |  |
 | postgresql.image.pullPolicy | string | `"IfNotPresent"` |  |
 | postgresql.image.repository | string | `"postgres"` |  |
-| postgresql.image.tag | string | `"18.6-bookworm"` |  |
+| postgresql.image.tag | string | `"19.0-bookworm"` |  |
 | postgresql.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | postgresql.persistence.enabled | bool | `true` |  |
 | postgresql.persistence.existingClaim | string | `""` |  |
@@ -86,10 +89,13 @@ A Helm chart for the hokan asset ledger application
 | readinessProbe.timeoutSeconds | int | `3` |  |
 | replicaCount | int | `1` |  |
 | resources | object | `{}` |  |
-| securityContext | object | `{}` |  |
+| securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| securityContext.capabilities.drop[0] | string | `"ALL"` |  |
+| securityContext.readOnlyRootFilesystem | bool | `true` |  |
 | service.port | int | `3000` |  |
 | service.type | string | `"ClusterIP"` |  |
 | serviceAccount.annotations | object | `{}` |  |
+| serviceAccount.automountServiceAccountToken | bool | `false` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
 | tolerations | list | `[]` |  |

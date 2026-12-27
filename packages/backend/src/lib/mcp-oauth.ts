@@ -315,7 +315,8 @@ export class McpOAuthService {
   }
 
   async getProviderMetadata() {
-    return this.withPreAuthLimit(async () => (await this.getProvider()).metadata);
+    // Discovery shares a cached, single in-flight fetch, not the token verification budget.
+    return (await this.getProvider()).metadata;
   }
 
   async verifyAccessToken(token: string): Promise<McpOAuthPrincipal> {
