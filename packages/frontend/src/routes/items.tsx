@@ -1,13 +1,12 @@
-import type { ItemListResponse, ItemStatusValue } from "@hokan/shared";
+import type { ItemListResponse, ItemResponse, ItemStatusValue } from "@hokan/shared";
+import { ChevronRight, Package, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../components/ui/button";
-import { Card } from "../components/ui/card";
 import { Input } from "../components/ui/input";
+import { ResponsiveTable, type ResponsiveTableColumn } from "../components/ui/responsive-table";
 import { SegmentedControl } from "../components/ui/segmented-control";
 import { Select } from "../components/ui/select";
-import { StatusChip } from "../components/ui/status-chip";
-import { TableWrapper, Table } from "../components/ui/table";
 import { useResource } from "../hooks/use-resource";
 import { apiFetch } from "../lib/api";
 import { formatDateWithYear, formatYen } from "../lib/format";
@@ -25,6 +24,68 @@ const STATUS_OPTIONS: Array<{ value: ItemStatusValue | "all"; label: string }> =
   { value: "disposed", label: "処分済み" },
   { value: "all", label: "すべて" },
 ];
+
+const categoryLabel = (item: ItemResponse) => ITEM_CATEGORY_LABELS[item.category as ItemCategoryValue] ?? item.category;
+const tierLabel = (item: ItemResponse) => item.necessityTier ? NECESSITY_TIER_LABELS[item.necessityTier as NecessityTierValue] : "—";
+const acquiredOn = (item: ItemResponse) => formatDateWithYear(item.acquiredOn) + (item.acquiredOnApprox ? " 頃" : "");
+const confirmedOn = (item: ItemResponse) => item.lastConfirmedOn ? formatDateWithYear(item.lastConfirmedOn) : "未確認";
+const estimate = (item: ItemResponse) => formatYen(item.metrics.latestValuation?.estimatedResalePrice);
+const itemPath = (item: ItemResponse) => `/items/${item.id}`;
+
+function ItemName({ item }: { item: ItemResponse }) {
+  const metadata = [[item.maker, item.model].filter(Boolean).join(" "), item.location].filter(Boolean).join(" · ");
+  return (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <Package aria-hidden="true" className="size-[18px] shrink-0 text-brand" />
+      <div className="min-w-0">
+        <div className="break-words font-medium">{item.name}</div>
+        {metadata && <div className="mt-0.5 break-words text-xs text-ink-3">{metadata}</div>}
+      </div>
+    </div>
+  );
+}
+
+const columns: ReadonlyArray<ResponsiveTableColumn<ItemResponse>> = [
+  {
+    key: "name", header: "物品",
+    render: (item) => <Link to={itemPath(item)} className="block rounded-s hover:text-brand"><ItemName item={item} /></Link>,
+  },
+  { key: "category", header: "カテゴリ", render: categoryLabel },
+  { key: "tier", header: "必要度", render: tierLabel },
+  { key: "purchase", header: "取得価格", align: "right", className: "font-data whitespace-nowrap", render: (item) => formatYen(item.purchasePrice) },
+  { key: "estimate", header: "見込み額", align: "right", className: "font-data whitespace-nowrap", render: estimate },
+  { key: "effective", header: "実質コスト", align: "right", className: "font-data whitespace-nowrap", render: (item) => formatYen(item.metrics.effectiveCost) },
+  { key: "acquired", header: "取得日", align: "right", className: "font-data whitespace-nowrap", render: acquiredOn },
+  { key: "confirmed", header: "最終確認日", align: "right", className: "font-data whitespace-nowrap", render: confirmedOn },
+];
+
+function MobileItemRow({ item }: { item: ItemResponse }) {
+  return (
+    <Link to={itemPath(item)} className="block px-2.5 py-3 hover:bg-brand-selection">
+      <div className="flex items-center justify-between gap-2">
+        <ItemName item={item} />
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-brand" />
+      </div>
+      <p className="mt-1 pl-7 text-xs text-ink-2">
+        {categoryLabel(item)}{item.necessityTier && ` · ${tierLabel(item)}`}
+      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 pl-7 text-xs">
+        {[
+          ["取得価格", formatYen(item.purchasePrice)],
+          ["実質コスト", formatYen(item.metrics.effectiveCost)],
+          ["見込み額", estimate(item)],
+          ["最終確認日", confirmedOn(item)],
+          ["取得日", acquiredOn(item)],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-ink-2">{label}</dt>
+            <dd className="mt-0.5 break-words font-data font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Link>
+  );
+}
 
 export function ItemsPage() {
   const navigate = useNavigate();
@@ -56,24 +117,31 @@ export function ItemsPage() {
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">物品一覧</h1>
-        <Button onClick={() => navigate("/items/new")}>登録する</Button>
-      </div>
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="page-title">物品一覧</h1>
+        <Button onClick={() => navigate("/items/new")}><Plus aria-hidden="true" className="size-4" />登録する</Button>
+      </header>
 
       <form
-        className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
+        className="grid grid-cols-2 gap-2 rounded-m bg-stripe p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           updateParam("name", nameInput.trim());
         }}
       >
-        <Input
-          aria-label="物品名で検索"
-          placeholder="物品名で検索"
-          value={nameInput}
-          onChange={(event) => setNameInput(event.target.value)}
-        />
+        <div className="col-span-2 flex min-w-0 gap-2 sm:col-span-1">
+          <div className="relative min-w-0 flex-1">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 size-4 text-ink-3" />
+            <Input
+              aria-label="物品名で検索"
+              placeholder="物品名で検索"
+              className="pl-9"
+              value={nameInput}
+              onChange={(event) => setNameInput(event.target.value)}
+            />
+          </div>
+          <Button type="submit" variant="secondary" className="shrink-0">検索</Button>
+        </div>
         <Select aria-label="カテゴリ" value={category} onChange={(e) => updateParam("category", e.target.value)}>
           <option value="">カテゴリ: すべて</option>
           {ITEM_CATEGORIES.map((c) => (
@@ -86,7 +154,6 @@ export function ItemsPage() {
             <option key={t} value={t}>{NECESSITY_TIER_LABELS[t as NecessityTierValue]}</option>
           ))}
         </Select>
-        <Button type="submit" variant="secondary">検索</Button>
       </form>
 
       <SegmentedControl
@@ -94,64 +161,25 @@ export function ItemsPage() {
         options={STATUS_OPTIONS}
         value={status}
         onChange={(value) => updateParam("status", value)}
+        className="max-w-xs"
       />
 
       {loading ? <div className="text-sm text-ink-3">読み込み中…</div> : null}
       {error ? <div className="text-sm text-critical">{error}</div> : null}
 
       {data ? (
-        <Card className="p-0">
-          <TableWrapper>
-            <Table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-ink-3">
-                  <th className="p-3">物品</th>
-                  <th className="p-3">カテゴリ</th>
-                  <th className="p-3">必要度</th>
-                  <th className="p-3 text-right">取得価格</th>
-                  <th className="p-3 text-right">見込み額</th>
-                  <th className="p-3 text-right">実質コスト</th>
-                  <th className="p-3">取得日</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="cursor-pointer border-t border-line hover:bg-surface-2/60"
-                    onClick={() => navigate(`/items/${item.id}`)}
-                  >
-                    <td className="p-3">
-                      <div className="font-medium">{item.name}</div>
-                      <div className="text-xs text-ink-3">
-                        {[item.maker, item.model].filter(Boolean).join(" ")}
-                        {item.location ? ` · ${item.location}` : ""}
-                      </div>
-                    </td>
-                    <td className="p-3">{ITEM_CATEGORY_LABELS[item.category as ItemCategoryValue] ?? item.category}</td>
-                    <td className="p-3">
-                      {item.necessityTier ? (
-                        <StatusChip tone={item.necessityTier === "dormant" ? "warning" : "default"}>
-                          {NECESSITY_TIER_LABELS[item.necessityTier as NecessityTierValue]}
-                        </StatusChip>
-                      ) : "—"}
-                    </td>
-                    <td className="font-data p-3 text-right">{formatYen(item.purchasePrice)}</td>
-                    <td className="font-data p-3 text-right">{formatYen(item.metrics.latestValuation?.estimatedResalePrice ?? null)}</td>
-                    <td className="font-data p-3 text-right">{formatYen(item.metrics.effectiveCost)}</td>
-                    <td className="p-3 text-ink-3">
-                      {formatDateWithYear(item.acquiredOn)}{item.acquiredOnApprox ? " 頃" : ""}
-                    </td>
-                  </tr>
-                ))}
-                {data.items.length === 0 ? (
-                  <tr><td className="p-6 text-sm text-ink-3" colSpan={7}>該当する物品はありません。</td></tr>
-                ) : null}
-              </tbody>
-            </Table>
-          </TableWrapper>
-          <div className="border-t border-line p-3 text-xs text-ink-3">{data.total} 件</div>
-        </Card>
+        <div>
+          <ResponsiveTable
+            columns={columns}
+            rows={data.items}
+            rowKey={(item) => item.id}
+            emptyMessage="該当する物品はありません。"
+            mobileRow={(item) => <MobileItemRow item={item} />}
+            onRowClick={(item) => navigate(itemPath(item))}
+            breakpoint={900}
+          />
+          <p className="px-3 py-3 text-xs text-ink-3 font-data">{data.total} 件</p>
+        </div>
       ) : null}
     </div>
   );

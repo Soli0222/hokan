@@ -185,9 +185,9 @@ export function ItemDetailPage() {
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="truncate text-lg font-semibold">{item.name}</h1>
-        <div className="flex items-center gap-2">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <h1 className="page-title min-w-0 break-words">{item.name}</h1>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <StatusChip tone={item.status === "owned" ? "success" : "default"}>
             {item.status === "owned" ? "保有中" : "処分済み"}
           </StatusChip>
@@ -196,14 +196,21 @@ export function ItemDetailPage() {
           ) : null}
           <Button variant="danger" onClick={() => setConfirmDelete(true)}>削除</Button>
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="p-3"><div className="text-xs text-ink-3">保有期間</div><div className="font-data text-lg">{metrics.holdingDays === null ? "—" : `${metrics.holdingDays} 日`}</div></Card>
-        <Card className="p-3"><div className="text-xs text-ink-3">実質コスト</div><div className="font-data text-lg">{formatYen(metrics.effectiveCost)}</div></Card>
-        <Card className="p-3"><div className="text-xs text-ink-3">月あたりコスト</div><div className="font-data text-lg">{formatYen(metrics.monthlyCost)}</div></Card>
-        <Card className="p-3"><div className="text-xs text-ink-3">回収率</div><div className="font-data text-lg">{metrics.recoveryRate === null ? "—" : `${Math.round(metrics.recoveryRate * 100)}%`}</div></Card>
-      </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-m bg-stripe px-4 py-3 sm:grid-cols-4">
+        {[
+          ["保有期間", metrics.holdingDays === null ? "—" : `${metrics.holdingDays} 日`],
+          ["実質コスト", formatYen(metrics.effectiveCost)],
+          ["月あたりコスト", formatYen(metrics.monthlyCost)],
+          ["回収率", metrics.recoveryRate === null ? "—" : `${Math.round(metrics.recoveryRate * 100)}%`],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-ink-2">{label}</dt>
+            <dd className="mt-0.5 font-data text-lg font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <Card className="grid gap-3 p-4">
         <h2 className="text-sm font-semibold">物品情報</h2>
@@ -254,7 +261,7 @@ export function ItemDetailPage() {
         </div>
         <div className="flex items-center gap-3">
           <Button onClick={save} disabled={saving}>{saving ? "保存中…" : "保存"}</Button>
-          <span className="text-xs text-ink-3">最終確認: {formatDateWithYear(item.lastConfirmedOn)}</span>
+          <span className="text-xs text-ink-3 font-data">最終確認: {formatDateWithYear(item.lastConfirmedOn)}</span>
         </div>
       </Card>
 
@@ -292,11 +299,11 @@ export function ItemDetailPage() {
           <h2 className="text-sm font-semibold">評価履歴</h2>
           <Button variant="secondary" onClick={() => setValuationOpen(true)}>評価を追加</Button>
         </div>
-        <TableWrapper className="mt-3">
-          <Table className="w-full text-sm">
+        <TableWrapper className="mt-3" tabIndex={0} role="region" aria-label="評価履歴の表">
+          <Table className="ledger-table w-full">
             <thead>
               <tr className="text-left text-xs text-ink-3">
-                <th className="py-1 pr-4">評価日</th>
+                <th className="py-1 pr-4 whitespace-nowrap">評価日</th>
                 <th className="py-1 pr-4 text-right">見込み額</th>
                 <th className="py-1 pr-4">流動性</th>
                 <th className="py-1 pr-4">根拠</th>
@@ -306,7 +313,7 @@ export function ItemDetailPage() {
             <tbody>
               {data.valuations.map((v) => (
                 <tr key={v.id} className="border-t border-line">
-                  <td className="py-2 pr-4">{formatDateWithYear(v.estimatedOn)}</td>
+                  <td className="py-2 pr-4 font-data whitespace-nowrap">{formatDateWithYear(v.estimatedOn)}</td>
                   <td className="font-data py-2 pr-4 text-right">{formatYen(v.estimatedResalePrice)}</td>
                   <td className="py-2 pr-4">{v.liquidity ? VALUATION_LIQUIDITY_LABELS[v.liquidity as ValuationLiquidityValue] : "—"}</td>
                   <td className="py-2 pr-4">{v.source ?? "—"}</td>
@@ -386,7 +393,7 @@ function DisposalEditor({
   }
 
   return (
-    <Card className="fixed inset-x-3 bottom-24 z-50 grid gap-3 p-4 shadow-[var(--elev-1)] sm:inset-x-auto sm:right-6 sm:w-96">
+    <Card className="fixed inset-x-3 bottom-20 z-50 grid max-h-[calc(100dvh-6rem)] gap-3 overflow-y-auto bg-surface-1 p-4 shadow-elev-1 sm:inset-x-auto sm:right-6 sm:w-96 lg:bottom-6">
       <h3 className="text-sm font-semibold">{existing ? "処分を修正" : "手放した"}</h3>
       {error ? <div className="text-xs text-critical">{error}</div> : null}
       <FormField label="手放した日" required><Input type="date" value={disposedOn} onChange={(e) => setDisposedOn(e.target.value)} /></FormField>
@@ -446,7 +453,7 @@ function ValuationEditor({
   }
 
   return (
-    <Card className="fixed inset-x-3 bottom-24 z-50 grid gap-3 p-4 shadow-[var(--elev-1)] sm:inset-x-auto sm:right-6 sm:w-96">
+    <Card className="fixed inset-x-3 bottom-20 z-50 grid max-h-[calc(100dvh-6rem)] gap-3 overflow-y-auto bg-surface-1 p-4 shadow-elev-1 sm:inset-x-auto sm:right-6 sm:w-96 lg:bottom-6">
       <h3 className="text-sm font-semibold">評価を追加</h3>
       {error ? <div className="text-xs text-critical">{error}</div> : null}
       <FormField label="見込み売却額（円）" required><Input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} /></FormField>
