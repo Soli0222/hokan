@@ -1,0 +1,713 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.AcquisitionType",
+    "label": "Create enum type \"AcquisitionType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AcquisitionType"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"AcquisitionType\"",
+        "sql": "CREATE TYPE \"public\".\"AcquisitionType\" AS ENUM ('purchase', 'gift', 'prize', 'other')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.DisposalMethod",
+    "label": "Create enum type \"DisposalMethod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "DisposalMethod"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"DisposalMethod\"",
+        "sql": "CREATE TYPE \"public\".\"DisposalMethod\" AS ENUM ('sale', 'trade_in', 'discard', 'transfer', 'donation', 'loss')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.DisposalReason",
+    "label": "Create enum type \"DisposalReason\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "DisposalReason"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"DisposalReason\"",
+        "sql": "CREATE TYPE \"public\".\"DisposalReason\" AS ENUM ('unused', 'replaced', 'broken', 'not_needed', 'cash', 'other')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ItemCategory",
+    "label": "Create enum type \"ItemCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ItemCategory"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ItemCategory\"",
+        "sql": "CREATE TYPE \"public\".\"ItemCategory\" AS ENUM ('pc_peripheral', 'network', 'audio', 'appliance', 'game', 'hobby', 'furniture', 'vehicle', 'books_media', 'digital', 'other')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ItemCondition",
+    "label": "Create enum type \"ItemCondition\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ItemCondition"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ItemCondition\"",
+        "sql": "CREATE TYPE \"public\".\"ItemCondition\" AS ENUM ('new', 'used')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ItemStatus",
+    "label": "Create enum type \"ItemStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ItemStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ItemStatus\"",
+        "sql": "CREATE TYPE \"public\".\"ItemStatus\" AS ENUM ('owned', 'disposed')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.NecessityTier",
+    "label": "Create enum type \"NecessityTier\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "NecessityTier"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"NecessityTier\"",
+        "sql": "CREATE TYPE \"public\".\"NecessityTier\" AS ENUM ('essential', 'main', 'sub', 'dormant')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ValuationEstimatedBy",
+    "label": "Create enum type \"ValuationEstimatedBy\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ValuationEstimatedBy"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ValuationEstimatedBy\"",
+        "sql": "CREATE TYPE \"public\".\"ValuationEstimatedBy\" AS ENUM ('owner', 'ai')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.ValuationLiquidity",
+    "label": "Create enum type \"ValuationLiquidity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "ValuationLiquidity"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"ValuationLiquidity\"",
+        "sql": "CREATE TYPE \"public\".\"ValuationLiquidity\" AS ENUM ('high', 'medium', 'low')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.api_tokens",
+    "label": "Create table \"api_tokens\"",
+    "summary": "Creates table \"api_tokens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "api_tokens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"api_tokens\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"api_tokens\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"api_tokens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"api_tokens\"",
+        "sql": "CREATE TABLE \"public\".\"api_tokens\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"last_used_at\" timestamp(3),\n  \"name\" character varying(100) NOT NULL,\n  \"read_only\" bool DEFAULT false NOT NULL,\n  \"revoked_at\" timestamp(3),\n  \"token_hash\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"api_tokens\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"api_tokens\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"api_tokens\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.auth_sessions",
+    "label": "Create table \"auth_sessions\"",
+    "summary": "Creates table \"auth_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "auth_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"auth_sessions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"auth_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"auth_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"auth_sessions\"",
+        "sql": "CREATE TABLE \"public\".\"auth_sessions\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"email\" character varying(255),\n  \"email_verified\" bool DEFAULT false NOT NULL,\n  \"expires_at\" timestamp(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"issuer\" character varying(255) DEFAULT '' NOT NULL,\n  \"last_used_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"max_expires_at\" timestamp(3) NOT NULL,\n  \"subject\" character varying(255) NOT NULL,\n  \"token_hash\" text NOT NULL,\n  \"user_agent\" character varying(255),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"auth_sessions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"auth_sessions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"auth_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.disposals",
+    "label": "Create table \"disposals\"",
+    "summary": "Creates table \"disposals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "disposals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"disposals\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"disposals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"disposals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"disposals\"",
+        "sql": "CREATE TABLE \"public\".\"disposals\" (\n  \"amount\" int4,\n  \"channel\" character varying(200),\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"disposed_on\" date NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"item_id\" uuid NOT NULL,\n  \"method\" \"DisposalMethod\" NOT NULL,\n  \"notes\" text,\n  \"reason\" \"DisposalReason\",\n  \"updated_at\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"disposals\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"disposals\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"disposals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.items",
+    "label": "Create table \"items\"",
+    "summary": "Creates table \"items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"items\"",
+        "sql": "CREATE TABLE \"public\".\"items\" (\n  \"acquired_on\" date,\n  \"acquired_on_approx\" bool DEFAULT false NOT NULL,\n  \"acquisition_type\" \"AcquisitionType\",\n  \"category\" \"ItemCategory\" NOT NULL,\n  \"condition_at_acquisition\" \"ItemCondition\",\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"last_confirmed_on\" date,\n  \"location\" character varying(200),\n  \"maker\" character varying(200),\n  \"model\" character varying(200),\n  \"name\" character varying(200) NOT NULL,\n  \"necessity_tier\" \"NecessityTier\",\n  \"notes\" text,\n  \"purchase_price\" int4,\n  \"purchase_source\" character varying(200),\n  \"purpose\" text,\n  \"quantity\" int4 DEFAULT 1 NOT NULL,\n  \"status\" \"ItemStatus\" DEFAULT 'owned'::\"ItemStatus\" NOT NULL,\n  \"updated_at\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.valuations",
+    "label": "Create table \"valuations\"",
+    "summary": "Creates table \"valuations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "valuations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"valuations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"valuations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"valuations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"valuations\"",
+        "sql": "CREATE TABLE \"public\".\"valuations\" (\n  \"created_at\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"estimated_by\" \"ValuationEstimatedBy\" DEFAULT 'owner'::\"ValuationEstimatedBy\" NOT NULL,\n  \"estimated_on\" date NOT NULL,\n  \"estimated_resale_price\" int4 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"item_id\" uuid NOT NULL,\n  \"liquidity\" \"ValuationLiquidity\",\n  \"source\" character varying(200),\n  \"updated_at\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"valuations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"valuations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"valuations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.api_tokens.api_tokens_token_hash_key",
+    "label": "Create index \"api_tokens_token_hash_key\" on \"api_tokens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "api_tokens_token_hash_key",
+        "table": "api_tokens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"api_tokens_token_hash_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"api_tokens_token_hash_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"api_tokens_token_hash_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"api_tokens_token_hash_key\"",
+        "sql": "CREATE UNIQUE INDEX \"api_tokens_token_hash_key\" ON \"public\".\"api_tokens\" (\"token_hash\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"api_tokens_token_hash_key\" exists on \"api_tokens\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"api_tokens_token_hash_key\"",
+          "i",
+          "I",
+          "\"public\".\"api_tokens\"",
+          "btree",
+          "[\"token_hash\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.auth_sessions.auth_sessions_token_hash_key",
+    "label": "Create index \"auth_sessions_token_hash_key\" on \"auth_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "auth_sessions_token_hash_key",
+        "table": "auth_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"auth_sessions_token_hash_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"auth_sessions_token_hash_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"auth_sessions_token_hash_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"auth_sessions_token_hash_key\"",
+        "sql": "CREATE UNIQUE INDEX \"auth_sessions_token_hash_key\" ON \"public\".\"auth_sessions\" (\"token_hash\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"auth_sessions_token_hash_key\" exists on \"auth_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"auth_sessions_token_hash_key\"",
+          "i",
+          "I",
+          "\"public\".\"auth_sessions\"",
+          "btree",
+          "[\"token_hash\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.disposals.disposals_item_id_key",
+    "label": "Create index \"disposals_item_id_key\" on \"disposals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "disposals_item_id_key",
+        "table": "disposals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"disposals_item_id_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"disposals_item_id_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"disposals_item_id_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"disposals_item_id_key\"",
+        "sql": "CREATE UNIQUE INDEX \"disposals_item_id_key\" ON \"public\".\"disposals\" (\"item_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"disposals_item_id_key\" exists on \"disposals\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"disposals_item_id_key\"",
+          "i",
+          "I",
+          "\"public\".\"disposals\"",
+          "btree",
+          "[\"item_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.disposals.disposals_item_id_fkey",
+    "label": "Add foreign key \"disposals_item_id_fkey\" on \"disposals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "disposals_item_id_fkey",
+        "table": "disposals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"disposals_item_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "disposals_item_id_fkey",
+          "public",
+          "\"public\".\"disposals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"disposals_item_id_fkey\" on \"disposals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"disposals_item_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"disposals\"\nADD CONSTRAINT \"disposals_item_id_fkey\"\nFOREIGN KEY (\"item_id\")\nREFERENCES \"public\".\"items\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"disposals_item_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "disposals_item_id_fkey",
+          "public",
+          "\"public\".\"disposals\"",
+          "f",
+          "[\"item_id\"]",
+          "\"public\".\"items\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.valuations.valuations_item_id_fkey",
+    "label": "Add foreign key \"valuations_item_id_fkey\" on \"valuations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "valuations_item_id_fkey",
+        "table": "valuations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"valuations_item_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "valuations_item_id_fkey",
+          "public",
+          "\"public\".\"valuations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"valuations_item_id_fkey\" on \"valuations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"valuations_item_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"valuations\"\nADD CONSTRAINT \"valuations_item_id_fkey\"\nFOREIGN KEY (\"item_id\")\nREFERENCES \"public\".\"items\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"valuations_item_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "valuations_item_id_fkey",
+          "public",
+          "\"public\".\"valuations\"",
+          "f",
+          "[\"item_id\"]",
+          "\"public\".\"items\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]

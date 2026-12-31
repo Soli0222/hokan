@@ -1,23 +1,14 @@
-import { toDateOnlyString, type DataExportPayloadData } from "@hokan/shared";
-import type { Prisma } from "@hokan/db";
+import type { DataExportPayloadData } from "@hokan/shared";
+import { all, type TransactionClient } from "@hokan/db";
 import { prisma } from "../lib/db";
 import type { ExportData } from "../schemas/data-transfer";
 
-const itemInclude = { disposal: true, valuations: true } as const;
-
-function toIsoString(value: Date) {
-  return value.toISOString();
-}
-
-function parseDate(value: string | null) {
-  return value === null ? null : new Date(value);
-}
-
-export async function buildExportData(tx: Prisma.TransactionClient): Promise<DataExportPayloadData> {
-  const items = await tx.item.findMany({
-    include: itemInclude,
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  });
+export async function buildExportData(tx: TransactionClient): Promise<DataExportPayloadData> {
+  const items = await tx.orm.public.Item
+    .include("disposal")
+    .include("valuations")
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   return {
     items: items.map((item) => ({
@@ -26,7 +17,7 @@ export async function buildExportData(tx: Prisma.TransactionClient): Promise<Dat
       category: item.category,
       maker: item.maker,
       model: item.model,
-      acquiredOn: toDateOnlyString(item.acquiredOn),
+      acquiredOn: item.acquiredOn,
       acquiredOnApprox: item.acquiredOnApprox,
       acquisitionType: item.acquisitionType,
       purchasePrice: item.purchasePrice,
@@ -37,99 +28,74 @@ export async function buildExportData(tx: Prisma.TransactionClient): Promise<Dat
       location: item.location,
       status: item.status,
       necessityTier: item.necessityTier,
-      lastConfirmedOn: toDateOnlyString(item.lastConfirmedOn),
+      lastConfirmedOn: item.lastConfirmedOn,
       notes: item.notes,
-      createdAt: toIsoString(item.createdAt),
-      updatedAt: toIsoString(item.updatedAt),
+      createdAt: item.createdAt.toISOString(),
+      updatedAt: item.updatedAt.toISOString(),
       disposal: item.disposal
         ? {
           id: item.disposal.id,
           itemId: item.disposal.itemId,
-          disposedOn: toDateOnlyString(item.disposal.disposedOn) ?? "",
+          disposedOn: item.disposal.disposedOn,
           method: item.disposal.method,
           amount: item.disposal.amount,
           channel: item.disposal.channel,
           reason: item.disposal.reason,
           notes: item.disposal.notes,
-          createdAt: toIsoString(item.disposal.createdAt),
-          updatedAt: toIsoString(item.disposal.updatedAt),
+          createdAt: item.disposal.createdAt.toISOString(),
+          updatedAt: item.disposal.updatedAt.toISOString(),
         }
         : null,
       valuations: item.valuations.map((valuation) => ({
         id: valuation.id,
         itemId: valuation.itemId,
         estimatedResalePrice: valuation.estimatedResalePrice,
-        estimatedOn: toDateOnlyString(valuation.estimatedOn) ?? "",
+        estimatedOn: valuation.estimatedOn,
         liquidity: valuation.liquidity,
         source: valuation.source,
         estimatedBy: valuation.estimatedBy,
-        createdAt: toIsoString(valuation.createdAt),
-        updatedAt: toIsoString(valuation.updatedAt),
+        createdAt: valuation.createdAt.toISOString(),
+        updatedAt: valuation.updatedAt.toISOString(),
       })),
     })),
   };
 }
 
 export async function replaceAllData(data: ExportData) {
-  await prisma.$transaction(async (tx) => {
-    await tx.disposal.deleteMany();
-    await tx.valuation.deleteMany();
-    await tx.item.deleteMany();
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.Disposal.where(all()).deleteAll();
+    await tx.orm.public.Valuation.where(all()).deleteAll();
+    await tx.orm.public.Item.where(all()).deleteAll();
 
     for (const item of data.items) {
-      await tx.item.create({
-        data: {
-          id: item.id,
-          name: item.name,
-          category: item.category,
-          maker: item.maker,
-          model: item.model,
-          acquiredOn: parseDate(item.acquiredOn),
-          acquiredOnApprox: item.acquiredOnApprox,
-          acquisitionType: item.acquisitionType,
-          purchasePrice: item.purchasePrice,
-          purchaseSource: item.purchaseSource,
-          conditionAtAcquisition: item.conditionAtAcquisition,
-          quantity: item.quantity,
-          purpose: item.purpose,
-          location: item.location,
-          status: item.status,
-          necessityTier: item.necessityTier,
-          lastConfirmedOn: parseDate(item.lastConfirmedOn),
-          notes: item.notes,
-          createdAt: new Date(item.createdAt),
-          updatedAt: new Date(item.updatedAt),
-          disposal: item.disposal
-            ? {
-              create: {
-                id: item.disposal.id,
-                disposedOn: new Date(item.disposal.disposedOn),
-                method: item.disposal.method,
-                amount: item.disposal.amount,
-                channel: item.disposal.channel,
-                reason: item.disposal.reason,
-                notes: item.disposal.notes,
-                createdAt: new Date(item.disposal.createdAt),
-                updatedAt: new Date(item.disposal.updatedAt),
-              },
-            }
-            : undefined,
-          valuations: item.valuations.length > 0
-            ? {
-              create: item.valuations.map((valuation) => ({
-                id: valuation.id,
-                estimatedResalePrice: valuation.estimatedResalePrice,
-                estimatedOn: new Date(valuation.estimatedOn),
-                liquidity: valuation.liquidity,
-                source: valuation.source,
-                estimatedBy: valuation.estimatedBy,
-                createdAt: new Date(valuation.createdAt),
-                updatedAt: new Date(valuation.updatedAt),
-              })),
-            }
-            : undefined,
-        },
+      const { disposal, valuations, ...fields } = item;
+      await tx.orm.public.Item.create({
+        ...fields,
+        createdAt: new Date(fields.createdAt),
+        updatedAt: new Date(fields.updatedAt),
       });
+
+      if (disposal) {
+        await tx.orm.public.Disposal.create({
+          ...disposal,
+          itemId: item.id,
+          createdAt: new Date(disposal.createdAt),
+          updatedAt: new Date(disposal.updatedAt),
+        });
+      }
+
+      // Large backups can exceed PostgreSQL's bind parameter limit in one insert.
+      const batchSize = 500;
+      for (let start = 0; start < valuations.length; start += batchSize) {
+        await tx.orm.public.Valuation.createAndCount(
+          valuations.slice(start, start + batchSize).map((valuation) => ({
+            ...valuation,
+            itemId: item.id,
+            createdAt: new Date(valuation.createdAt),
+            updatedAt: new Date(valuation.updatedAt),
+          })),
+        );
+      }
     }
   });
 

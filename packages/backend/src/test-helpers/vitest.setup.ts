@@ -17,5 +17,5 @@ afterEach(() => {
 
 afterAll(async () => {
   const { testPrisma } = await import("./db");
-  await testPrisma.$disconnect();
+  await testPrisma.close();
 });

@@ -1,12 +1,10 @@
 import {
   compareInventoryOrder,
   needsInventoryConfirmation,
-  computeDashboardSummary,
   computeItemMetrics,
   daysBetween,
-  fromDateOnlyString,
   selectSellCandidates,
-  toDateOnlyString,
+  summarizeOwnedItems,
   todayDateString,
   type CategoryContextResponse,
   type DashboardResponse,
@@ -18,7 +16,12 @@ import {
   type SellCandidatesResponse,
   type Valuation,
 } from "@hokan/shared";
-import type { Prisma, PrismaClient } from "@hokan/db";
+import type {
+  Disposal as DisposalRow,
+  Item as ItemRow,
+  PrismaClient,
+  Valuation as ValuationRow,
+} from "@hokan/db";
 import { NotFoundError } from "../lib/http";
 import type {
   categoryContextQuerySchema,
@@ -31,20 +34,20 @@ import type {
 } from "../schemas/items";
 import type { z } from "zod";
 
-type ItemWithRelations = Prisma.ItemGetPayload<{
-  include: { disposal: true; valuations: true };
-}>;
+type ItemWithRelations = Awaited<ReturnType<typeof getItemRow>>;
 
-const itemInclude = { disposal: true, valuations: true } as const;
+function itemsWithRelations(prisma: PrismaClient) {
+  return prisma.orm.public.Item.include("disposal").include("valuations");
+}
 
-function toItem(row: ItemWithRelations): Item {
+function toItem(row: ItemRow): Item {
   return {
     id: row.id,
     name: row.name,
     category: row.category,
     maker: row.maker,
     model: row.model,
-    acquiredOn: toDateOnlyString(row.acquiredOn),
+    acquiredOn: row.acquiredOn,
     acquiredOnApprox: row.acquiredOnApprox,
     acquisitionType: row.acquisitionType,
     purchasePrice: row.purchasePrice,
@@ -55,18 +58,18 @@ function toItem(row: ItemWithRelations): Item {
     location: row.location,
     status: row.status,
     necessityTier: row.necessityTier,
-    lastConfirmedOn: toDateOnlyString(row.lastConfirmedOn),
+    lastConfirmedOn: row.lastConfirmedOn,
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-function toDisposal(row: Prisma.DisposalGetPayload<object>): Disposal {
+function toDisposal(row: DisposalRow): Disposal {
   return {
     id: row.id,
     itemId: row.itemId,
-    disposedOn: toDateOnlyString(row.disposedOn) ?? "",
+    disposedOn: row.disposedOn,
     method: row.method,
     amount: row.amount,
     channel: row.channel,
@@ -77,12 +80,12 @@ function toDisposal(row: Prisma.DisposalGetPayload<object>): Disposal {
   };
 }
 
-function toValuation(row: Prisma.ValuationGetPayload<object>): Valuation {
+function toValuation(row: ValuationRow): Valuation {
   return {
     id: row.id,
     itemId: row.itemId,
     estimatedResalePrice: row.estimatedResalePrice,
-    estimatedOn: toDateOnlyString(row.estimatedOn) ?? "",
+    estimatedOn: row.estimatedOn,
     liquidity: row.liquidity,
     source: row.source,
     estimatedBy: row.estimatedBy,
@@ -100,32 +103,25 @@ function toItemResponse(row: ItemWithRelations, today?: string): ItemResponse {
 }
 
 async function getItemRow(prisma: PrismaClient, id: string) {
-  const row = await prisma.item.findUnique({ where: { id }, include: itemInclude });
+  const row = await itemsWithRelations(prisma).whereUnique({ id }).first();
   if (!row) {
     throw new NotFoundError("Item not found");
   }
   return row;
 }
 
-function parseDate(value: string | null | undefined) {
-  return value ? fromDateOnlyString(value) : null;
-}
-
 export async function listItems(
   prisma: PrismaClient,
   query: z.infer<typeof listItemsQuerySchema>,
 ) {
-  const where: Prisma.ItemWhereInput = {
-    ...(query.name ? { name: { contains: query.name, mode: "insensitive" } } : {}),
+  const name = query.name;
+  let items = itemsWithRelations(prisma).where({
     ...(query.category ? { category: query.category } : {}),
     ...(query.status ? { status: query.status } : {}),
     ...(query.necessityTier ? { necessityTier: query.necessityTier } : {}),
-  };
-  const rows = await prisma.item.findMany({
-    where,
-    include: itemInclude,
-    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
   });
+  if (name) items = items.where((row) => row.name.ilike(`%${name}%`));
+  const rows = await items.orderBy([(row) => row.updatedAt.desc(), (row) => row.id.asc()]).all();
   return { items: rows.map((row) => toItemResponse(row)), total: rows.length };
 }
 
@@ -141,38 +137,35 @@ export async function getItemDetail(prisma: PrismaClient, id: string) {
 }
 
 export async function createItem(prisma: PrismaClient, input: z.infer<typeof createItemSchema>) {
-  const row = await prisma.item.create({
-    data: {
-      name: input.name,
-      category: input.category,
-      maker: input.maker ?? null,
-      model: input.model ?? null,
-      acquiredOn: parseDate(input.acquiredOn),
-      acquiredOnApprox: input.acquiredOnApprox ?? false,
-      acquisitionType: input.acquisitionType ?? null,
-      purchasePrice: input.purchasePrice ?? null,
-      purchaseSource: input.purchaseSource ?? null,
-      conditionAtAcquisition: input.conditionAtAcquisition ?? null,
-      quantity: input.quantity ?? 1,
-      purpose: input.purpose ?? null,
-      location: input.location ?? null,
-      necessityTier: input.necessityTier ?? null,
-      lastConfirmedOn: parseDate(input.lastConfirmedOn),
-      notes: input.notes ?? null,
-    },
-    include: itemInclude,
+  const row = await prisma.orm.public.Item.create({
+    name: input.name,
+    category: input.category,
+    maker: input.maker ?? null,
+    model: input.model ?? null,
+    acquiredOn: input.acquiredOn ?? null,
+    acquiredOnApprox: input.acquiredOnApprox ?? false,
+    acquisitionType: input.acquisitionType ?? null,
+    purchasePrice: input.purchasePrice ?? null,
+    purchaseSource: input.purchaseSource ?? null,
+    conditionAtAcquisition: input.conditionAtAcquisition ?? null,
+    quantity: input.quantity ?? 1,
+    purpose: input.purpose ?? null,
+    location: input.location ?? null,
+    necessityTier: input.necessityTier ?? null,
+    lastConfirmedOn: input.lastConfirmedOn ?? null,
+    notes: input.notes ?? null,
   });
   return getItemDetail(prisma, row.id);
 }
 
 export async function updateItem(prisma: PrismaClient, id: string, input: z.infer<typeof updateItemSchema>) {
   await getItemRow(prisma, id);
-  const data: Prisma.ItemUpdateInput = {};
+  const data: z.infer<typeof updateItemSchema> = {};
   if (input.name !== undefined) data.name = input.name;
   if (input.category !== undefined) data.category = input.category;
   if (input.maker !== undefined) data.maker = input.maker;
   if (input.model !== undefined) data.model = input.model;
-  if (input.acquiredOn !== undefined) data.acquiredOn = parseDate(input.acquiredOn);
+  if (input.acquiredOn !== undefined) data.acquiredOn = input.acquiredOn;
   if (input.acquiredOnApprox !== undefined) data.acquiredOnApprox = input.acquiredOnApprox;
   if (input.acquisitionType !== undefined) data.acquisitionType = input.acquisitionType;
   if (input.purchasePrice !== undefined) data.purchasePrice = input.purchasePrice;
@@ -182,15 +175,17 @@ export async function updateItem(prisma: PrismaClient, id: string, input: z.infe
   if (input.purpose !== undefined) data.purpose = input.purpose;
   if (input.location !== undefined) data.location = input.location;
   if (input.necessityTier !== undefined) data.necessityTier = input.necessityTier;
-  if (input.lastConfirmedOn !== undefined) data.lastConfirmedOn = parseDate(input.lastConfirmedOn);
+  if (input.lastConfirmedOn !== undefined) data.lastConfirmedOn = input.lastConfirmedOn;
   if (input.notes !== undefined) data.notes = input.notes;
-  await prisma.item.update({ where: { id }, data });
+  if (Object.keys(data).length > 0) {
+    await prisma.orm.public.Item.whereUnique({ id }).updateFirst(data);
+  }
   return getItemDetail(prisma, id);
 }
 
 export async function deleteItem(prisma: PrismaClient, id: string) {
-  await getItemRow(prisma, id);
-  await prisma.item.delete({ where: { id } });
+  const deleted = await prisma.orm.public.Item.whereUnique({ id }).deleteFirst();
+  if (!deleted) throw new NotFoundError("Item not found");
 }
 
 export async function confirmItem(
@@ -199,12 +194,9 @@ export async function confirmItem(
   necessityTier: Item["necessityTier"] | undefined,
 ) {
   await getItemRow(prisma, id);
-  await prisma.item.update({
-    where: { id },
-    data: {
-      lastConfirmedOn: fromDateOnlyString(todayDateString()),
-      ...(necessityTier !== undefined ? { necessityTier } : {}),
-    },
+  await prisma.orm.public.Item.whereUnique({ id }).updateFirst({
+    lastConfirmedOn: todayDateString(),
+    ...(necessityTier !== undefined ? { necessityTier } : {}),
   });
   return getItemDetail(prisma, id);
 }
@@ -216,20 +208,22 @@ export async function upsertDisposal(
 ) {
   const item = await getItemRow(prisma, itemId);
   const data = {
-    disposedOn: fromDateOnlyString(input.disposedOn),
+    disposedOn: input.disposedOn,
     method: input.method,
     amount: input.amount ?? null,
     channel: input.channel ?? null,
     reason: input.reason ?? null,
     notes: input.notes ?? null,
   };
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     if (item.disposal) {
-      await tx.disposal.update({ where: { itemId }, data });
+      const updated = await tx.orm.public.Disposal.where({ itemId }).updateFirst(data);
+      if (!updated) throw new NotFoundError("Disposal not found");
     } else {
-      await tx.disposal.create({ data: { ...data, itemId } });
+      await tx.orm.public.Disposal.create({ ...data, itemId });
     }
-    await tx.item.update({ where: { id: itemId }, data: { status: "disposed" } });
+    const updated = await tx.orm.public.Item.whereUnique({ id: itemId }).updateFirst({ status: "disposed" });
+    if (!updated) throw new NotFoundError("Item not found");
   });
   return getItemDetail(prisma, itemId);
 }
@@ -239,9 +233,11 @@ export async function deleteDisposal(prisma: PrismaClient, itemId: string) {
   if (!item.disposal) {
     throw new NotFoundError("Disposal not found");
   }
-  await prisma.$transaction(async (tx) => {
-    await tx.disposal.delete({ where: { itemId } });
-    await tx.item.update({ where: { id: itemId }, data: { status: "owned" } });
+  await prisma.transaction(async (tx) => {
+    const deleted = await tx.orm.public.Disposal.where({ itemId }).deleteFirst();
+    if (!deleted) throw new NotFoundError("Disposal not found");
+    const updated = await tx.orm.public.Item.whereUnique({ id: itemId }).updateFirst({ status: "owned" });
+    if (!updated) throw new NotFoundError("Item not found");
   });
   return getItemDetail(prisma, itemId);
 }
@@ -252,33 +248,29 @@ export async function addValuation(
   input: z.infer<typeof createValuationSchema>,
 ) {
   await getItemRow(prisma, itemId);
-  await prisma.valuation.create({
-    data: {
-      itemId,
-      estimatedResalePrice: input.estimatedResalePrice,
-      estimatedOn: parseDate(input.estimatedOn) ?? fromDateOnlyString(todayDateString()),
-      liquidity: input.liquidity ?? null,
-      source: input.source ?? null,
-      estimatedBy: input.estimatedBy ?? "owner",
-    },
+  await prisma.orm.public.Valuation.create({
+    itemId,
+    estimatedResalePrice: input.estimatedResalePrice,
+    estimatedOn: input.estimatedOn ?? todayDateString(),
+    liquidity: input.liquidity ?? null,
+    source: input.source ?? null,
+    estimatedBy: input.estimatedBy ?? "owner",
   });
   return getItemDetail(prisma, itemId);
 }
 
 export async function listValuations(prisma: PrismaClient, itemId: string) {
   await getItemRow(prisma, itemId);
-  const rows = await prisma.valuation.findMany({
-    where: { itemId },
-    orderBy: [{ estimatedOn: "desc" }, { createdAt: "desc" }],
-  });
+  const rows = await prisma.orm.public.Valuation.where({ itemId })
+    .orderBy([(row) => row.estimatedOn.desc(), (row) => row.createdAt.desc()])
+    .all();
   return { items: rows.map(toValuation), total: rows.length };
 }
 
 export async function listDisposals(prisma: PrismaClient) {
-  const rows = await prisma.disposal.findMany({
-    include: { item: { include: itemInclude } },
-    orderBy: [{ disposedOn: "desc" }, { id: "asc" }],
-  });
+  const rows = await prisma.orm.public.Disposal.include("item")
+    .orderBy([(row) => row.disposedOn.desc(), (row) => row.id.asc()])
+    .all();
   const items: DisposalListEntry[] = rows.map((row) => {
     const item = toItem(row.item);
     return {
@@ -290,35 +282,49 @@ export async function listDisposals(prisma: PrismaClient) {
         purchasePrice: item.purchasePrice,
         acquiredOn: item.acquiredOn,
       },
-      holdingDays: item.acquiredOn === null ? null : daysBetween(item.acquiredOn, toDateOnlyString(row.disposedOn) ?? ""),
+      holdingDays: item.acquiredOn === null ? null : daysBetween(item.acquiredOn, row.disposedOn),
     };
   });
   return { items, total: items.length };
 }
 
 export async function getDashboard(prisma: PrismaClient): Promise<DashboardResponse> {
-  const rows = await prisma.item.findMany({ include: itemInclude });
-  return computeDashboardSummary(
-    rows.map((row) => ({
-      item: {
-        category: row.category,
-        necessityTier: row.necessityTier,
-        acquiredOn: toDateOnlyString(row.acquiredOn),
-        purchasePrice: row.purchasePrice,
-        status: row.status,
-        lastConfirmedOn: toDateOnlyString(row.lastConfirmedOn),
-      },
-      disposal: row.disposal ? toDisposal(row.disposal) : null,
-      valuations: row.valuations.map(toValuation),
-    })),
-  );
+  // An outer join can repeatedly scan the latest-valuation rows when PostgreSQL
+  // underestimates the owned count. Read both projections from the same snapshot.
+  const { items, latest } = await prisma.transaction(async (tx) => {
+    const items = await tx.query(prisma.raw.sql`
+      SELECT id, category::text AS category,
+             necessity_tier::text AS "necessityTier",
+             purchase_price AS "purchasePrice",
+             last_confirmed_on AS "lastConfirmedOn"
+      FROM items
+      WHERE status = 'owned'
+    `.returnsRow({
+      id: "pg/uuid@1",
+      category: "pg/text@1",
+      necessityTier: { codecId: "pg/text@1", nullable: true },
+      purchasePrice: { codecId: "pg/int4@1", nullable: true },
+      lastConfirmedOn: { codecId: "pg/date-string@1", nullable: true },
+    }).build());
+    const latest = items.length === 0 ? [] : await tx.query(prisma.raw.sql`
+      SELECT DISTINCT ON (item_id) item_id AS "itemId", estimated_resale_price AS "estimatedResalePrice"
+      FROM valuations
+      ORDER BY item_id, estimated_on DESC, created_at DESC
+    `.returnsRow({
+      itemId: "pg/uuid@1",
+      estimatedResalePrice: "pg/int4@1",
+    }).build());
+    return { items, latest };
+  }, { isolationLevel: "RepeatableRead" });
+  const resale = new Map(latest.map((valuation) => [valuation.itemId, valuation.estimatedResalePrice]));
+  return summarizeOwnedItems(items.map((item) => ({
+    ...item,
+    estimatedResalePrice: resale.get(item.id) ?? null,
+  })));
 }
 
 export async function getSellCandidates(prisma: PrismaClient, shortfall: number): Promise<SellCandidatesResponse> {
-  const rows = await prisma.item.findMany({
-    where: { status: "owned" },
-    include: itemInclude,
-  });
+  const rows = await itemsWithRelations(prisma).where({ status: "owned" }).all();
   const resale = new Map<string, number>();
   const metricsById = new Map<string, ItemMetrics>();
   for (const row of rows) {
@@ -358,11 +364,9 @@ export async function getCategoryContext(
   prisma: PrismaClient,
   query: z.infer<typeof categoryContextQuerySchema>,
 ): Promise<CategoryContextResponse> {
-  const rows = await prisma.item.findMany({
-    where: { category: query.category },
-    include: itemInclude,
-    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-  });
+  const rows = await itemsWithRelations(prisma).where({ category: query.category })
+    .orderBy([(row) => row.updatedAt.desc(), (row) => row.id.asc()])
+    .all();
 
   const ownedItems: ItemResponse[] = [];
   const shortLivedDisposals: CategoryContextResponse["shortLivedDisposals"] = [];
@@ -394,14 +398,11 @@ export async function listInventoryPending(
   prisma: PrismaClient,
   query: z.infer<typeof inventoryPendingQuerySchema>,
 ) {
-  const where: Prisma.ItemWhereInput = { status: "owned" };
-  if (query.category) {
-    where.category = query.category;
-  }
-  if (query.location !== undefined) {
-    where.location = query.location === "unset" ? null : query.location;
-  }
-  const rows = await prisma.item.findMany({ where, include: itemInclude });
+  const rows = await itemsWithRelations(prisma).where({
+    status: "owned",
+    ...(query.category ? { category: query.category } : {}),
+    ...(query.location !== undefined ? { location: query.location === "unset" ? null : query.location } : {}),
+  }).all();
   const items = rows
     .map((row) => toItemResponse(row))
     .filter((item) => needsInventoryConfirmation(item.lastConfirmedOn))

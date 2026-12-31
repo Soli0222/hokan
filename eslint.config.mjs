@@ -14,6 +14,8 @@ export default tseslint.config(
       "**/test-results/**",
       "**/playwright-report/**",
       "packages/backend/src/generated/**",
+      "packages/db/prisma/contract.d.ts",
+      "packages/db/migrations/snapshots/**",
     ],
   },
   js.configs.recommended,

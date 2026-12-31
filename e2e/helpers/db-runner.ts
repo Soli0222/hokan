@@ -5,54 +5,24 @@ import {
   createItem,
   createValuation,
   resetDatabaseForE2e,
+  type SeedDisposal,
+  type SeedItem,
+  type SeedValuation,
 } from "@hokan/db/testing";
 
 type DbCommand =
   | { action: "resetDatabase" }
   | {
     action: "seedItem";
-    payload: {
-      name?: string;
-      category?: string;
-      maker?: string | null;
-      model?: string | null;
-      acquiredOn?: string | null;
-      acquiredOnApprox?: boolean;
-      acquisitionType?: string | null;
-      purchasePrice?: number | null;
-      purchaseSource?: string | null;
-      conditionAtAcquisition?: string | null;
-      quantity?: number;
-      purpose?: string | null;
-      location?: string | null;
-      status?: string;
-      necessityTier?: string | null;
-      lastConfirmedOn?: string | null;
-      notes?: string | null;
-    };
+    payload: Partial<SeedItem>;
   }
   | {
     action: "seedDisposal";
-    payload: {
-      itemId: string;
-      disposedOn?: string;
-      method?: string;
-      amount?: number | null;
-      channel?: string | null;
-      reason?: string | null;
-      notes?: string | null;
-    };
+    payload: SeedDisposal;
   }
   | {
     action: "seedValuation";
-    payload: {
-      itemId: string;
-      estimatedResalePrice?: number;
-      estimatedOn?: string;
-      liquidity?: string | null;
-      source?: string | null;
-      estimatedBy?: string;
-    };
+    payload: SeedValuation;
   };
 
 function resolveDatabaseUrl() {
@@ -61,7 +31,7 @@ function resolveDatabaseUrl() {
   return url;
 }
 
-const prisma = createPrismaClient({ databaseUrl: resolveDatabaseUrl(), log: ["error"] });
+const prisma = createPrismaClient({ databaseUrl: resolveDatabaseUrl() });
 
 async function run(command: DbCommand) {
   switch (command.action) {
@@ -69,43 +39,14 @@ async function run(command: DbCommand) {
       return resetDatabaseForE2e(prisma).then(() => null);
     case "seedItem":
       return createItem(prisma, {
+        ...command.payload,
         name: command.payload.name ?? "Item",
-        category: (command.payload.category ?? "other") as never,
-        maker: command.payload.maker,
-        model: command.payload.model,
-        acquiredOn: command.payload.acquiredOn ? new Date(command.payload.acquiredOn) : null,
-        acquiredOnApprox: command.payload.acquiredOnApprox ?? false,
-        acquisitionType: command.payload.acquisitionType as never,
-        purchasePrice: command.payload.purchasePrice,
-        purchaseSource: command.payload.purchaseSource,
-        conditionAtAcquisition: command.payload.conditionAtAcquisition as never,
-        quantity: command.payload.quantity ?? 1,
-        purpose: command.payload.purpose,
-        location: command.payload.location,
-        status: (command.payload.status ?? "owned") as never,
-        necessityTier: command.payload.necessityTier as never,
-        lastConfirmedOn: command.payload.lastConfirmedOn ? new Date(command.payload.lastConfirmedOn) : null,
-        notes: command.payload.notes,
+        category: command.payload.category ?? "other",
       });
     case "seedDisposal":
-      return createDisposal(prisma, {
-        itemId: command.payload.itemId,
-        disposedOn: command.payload.disposedOn ? new Date(command.payload.disposedOn) : undefined,
-        method: command.payload.method as never,
-        amount: command.payload.amount,
-        channel: command.payload.channel,
-        reason: command.payload.reason as never,
-        notes: command.payload.notes,
-      });
+      return createDisposal(prisma, command.payload);
     case "seedValuation":
-      return createValuation(prisma, {
-        itemId: command.payload.itemId,
-        estimatedResalePrice: command.payload.estimatedResalePrice,
-        estimatedOn: command.payload.estimatedOn ? new Date(command.payload.estimatedOn) : undefined,
-        liquidity: command.payload.liquidity as never,
-        source: command.payload.source,
-        estimatedBy: command.payload.estimatedBy as never,
-      });
+      return createValuation(prisma, command.payload);
   }
 }
 
@@ -129,6 +70,6 @@ rl.on("line", (line) => {
 
 rl.on("close", () => {
   processing = processing.finally(async () => {
-    await prisma.$disconnect();
+    await prisma.close();
   });
 });

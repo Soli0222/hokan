@@ -181,6 +181,30 @@ export function computeDashboardSummary(
   }>,
   today: string = todayDateString(),
 ): DashboardSummary {
+  return summarizeOwnedItems(rows.flatMap(({ item, valuations }) => {
+    if (item.status !== "owned") return [];
+    return [{
+      category: item.category,
+      necessityTier: item.necessityTier,
+      purchasePrice: item.purchasePrice,
+      lastConfirmedOn: item.lastConfirmedOn,
+      estimatedResalePrice: latestValuationOf(valuations)?.estimatedResalePrice ?? null,
+    }];
+  }), today);
+}
+
+interface OwnedDashboardItem {
+  category: string;
+  necessityTier: string | null;
+  purchasePrice: number | null;
+  lastConfirmedOn: string | null;
+  estimatedResalePrice: number | null;
+}
+
+export function summarizeOwnedItems(
+  items: readonly OwnedDashboardItem[],
+  today: string = todayDateString(),
+): DashboardSummary {
   const summary: DashboardSummary = {
     ownedCount: 0,
     ownedPurchaseTotal: 0,
@@ -194,18 +218,14 @@ export function computeDashboardSummary(
   };
   const byCategory = new Map<string, CategorySummary>();
 
-  for (const { item, disposal, valuations } of rows) {
-    if (item.status !== "owned") {
-      continue;
-    }
-    const metrics = computeItemMetrics(item, disposal, valuations, today);
+  for (const item of items) {
     const purchase = item.purchasePrice ?? 0;
-    const estimate = metrics.latestValuation?.estimatedResalePrice ?? 0;
+    const estimate = item.estimatedResalePrice ?? 0;
 
     summary.ownedCount += 1;
     summary.ownedPurchaseTotal += purchase;
     summary.ownedEstimatedResaleTotal += estimate;
-    summary.ownedEffectiveCostTotal += metrics.effectiveCost ?? purchase;
+    summary.ownedEffectiveCostTotal += item.purchasePrice === null ? 0 : purchase - estimate;
 
     if (item.necessityTier === "dormant") {
       summary.dormantCount += 1;
