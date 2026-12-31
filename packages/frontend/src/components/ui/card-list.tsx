@@ -22,9 +22,9 @@ export function CardList<T>({
   }
 
   return (
-    <ul className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3", className)}>
+    <ul className={cn("min-w-0 divide-y divide-line border-y border-line", className)}>
       {rows.map((row) => (
-        <li key={rowKey(row)} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 rounded-2xl border border-line p-3 text-sm", itemClassName)}>
+        <li key={rowKey(row)} className={cn("min-w-0 text-sm even:bg-stripe", itemClassName)}>
           {renderItem(row)}
         </li>
       ))}

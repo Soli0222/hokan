@@ -66,16 +66,20 @@ export function DataManagementPage() {
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">データ管理</h1>
-      <Card className="grid gap-3 p-4">
-        <h2 className="text-sm font-semibold">エクスポート</h2>
-        <div className="text-sm text-ink-3">物品・処分・評価の全データを JSON で書き出します。</div>
-        <div><Button variant="secondary" onClick={doExport} disabled={busy}>書き出す</Button></div>
-      </Card>
-      <Card className="grid gap-3 p-4">
-        <h2 className="text-sm font-semibold">インポート（全置換）</h2>
-        <div className="text-sm text-ink-3">エクスポート JSON で現在の全データを置き換えます。</div>
-        <div>
+      <h1 className="page-title">データ管理</h1>
+      <Card className="divide-y divide-line px-4 py-0">
+        <section className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <div>
+            <h2 className="text-sm font-semibold">エクスポート</h2>
+            <p className="mt-1 text-sm text-ink-2">物品・処分・評価の全データを JSON で書き出します。</p>
+          </div>
+          <Button variant="secondary" onClick={doExport} disabled={busy}>書き出す</Button>
+        </section>
+        <section className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <div>
+            <h2 className="text-sm font-semibold">インポート（全置換）</h2>
+            <p className="mt-1 text-sm text-ink-2">エクスポート JSON で現在の全データを置き換えます。</p>
+          </div>
           <input
             ref={fileRef}
             type="file"
@@ -88,7 +92,7 @@ export function DataManagementPage() {
             }}
           />
           <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy}>ファイルを選ぶ</Button>
-        </div>
+        </section>
       </Card>
       {message ? <div className="text-sm">{message}</div> : null}
       <ConfirmDialog
