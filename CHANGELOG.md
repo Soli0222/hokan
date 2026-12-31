@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/Soli0222/hokan/compare/0.3.3...0.4.0) (2026-12-31)
+
+
+### 新機能
+
+* **frontend:** redesign the asset ledger with macOS surfaces ([#136](https://github.com/Soli0222/hokan/issues/136)) ([3c965a6](https://github.com/Soli0222/hokan/commit/3c965a6d239a0af93abadfa04d063166c8af059d))
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update dependency @hono/node-server to ^2.2.0 ([#130](https://github.com/Soli0222/hokan/issues/130)) ([8a730eb](https://github.com/Soli0222/hokan/commit/8a730eb3b48f2a8011341e602f1908d93c0c83a9))
+* **deps:** update dependency hono to v5 ([#85](https://github.com/Soli0222/hokan/issues/85)) ([ad9dad1](https://github.com/Soli0222/hokan/commit/ad9dad12cd6da6a017d50f3de1894dbd9e69afda))
+* **deps:** update dependency prisma to v8 ([#119](https://github.com/Soli0222/hokan/issues/119)) ([4411fef](https://github.com/Soli0222/hokan/commit/4411fef4d063d81dcb2e665d01ede4c02e00d1fc))
+* **deps:** update fontsource monorepo to v6 ([#133](https://github.com/Soli0222/hokan/issues/133)) ([612b042](https://github.com/Soli0222/hokan/commit/612b04235fc4b98faf238806f126492eb61f7230))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.7 ([#132](https://github.com/Soli0222/hokan/issues/132)) ([e787e00](https://github.com/Soli0222/hokan/commit/e787e00020005e84a89b7509b3f3ceb5bd0cc9ef))
+* **deps:** update radix-ui-primitives monorepo to ^1.3.8 ([#135](https://github.com/Soli0222/hokan/issues/135)) ([e446f20](https://github.com/Soli0222/hokan/commit/e446f202720133bf3b210c77283adf8a9e3fa80d))
+* **security:** harden runtime and isolate MCP OAuth limits ([#126](https://github.com/Soli0222/hokan/issues/126)) ([ca1ee14](https://github.com/Soli0222/hokan/commit/ca1ee148ae00b9696df512d637a7bdf7a728c393))
+
 ## [0.3.3](https://github.com/Soli0222/hokan/compare/0.3.2...0.3.3) (2026-12-26)
 
 
