@@ -84,7 +84,7 @@ export function ItemNewPage() {
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">物品を登録</h1>
+      <h1 className="page-title">物品を登録</h1>
       <form onSubmit={submit} className="grid gap-4">
         <Card className="grid gap-3 p-4">
           <h2 className="text-sm font-semibold">必須項目</h2>

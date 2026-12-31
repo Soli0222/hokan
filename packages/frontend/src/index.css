@@ -6,6 +6,9 @@
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
+  --color-sidebar: var(--sidebar);
+  --color-stripe: var(--stripe);
+  --color-overlay: var(--overlay);
   --color-card: var(--surface-1);
   --color-muted: var(--surface-2);
   --color-line: var(--line);
@@ -21,7 +24,9 @@
   /* ブランド */
   --color-primary: var(--brand);
   --color-brand: var(--brand);
-  --color-brand-dim: var(--brand-dim);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-selection: var(--brand-selection);
+  --color-on-brand: var(--on-brand);
 
   /* 意味色 */
   --color-positive: var(--positive);
@@ -30,79 +35,71 @@
   --color-success: var(--positive);
   --color-danger: var(--critical);
 
-  /* チャートマーク */
-  --color-chart-actual: var(--chart-actual);
-  --color-chart-forecast: var(--chart-forecast);
-  --color-chart-trend: var(--chart-trend);
-  --color-chart-positive: var(--chart-positive);
-  --color-chart-warning: var(--chart-warning);
-
   /* 書体 */
   --font-sans: var(--font-ui);
 
   /* 形 */
-  --radius-s: 6px;
+  --radius-s: 8px;
   --radius-m: 10px;
-  --radius-l: 16px;
-
-  /* 影 */
-  --shadow-elev-1: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --radius-l: 12px;
+  --shadow-rim: var(--rim);
+  --shadow-elev-1: var(--elev-1);
 }
 
 :root {
-  color-scheme: dark;
-
-  /* 面 */
-  --bg: #0b0e13; /* ページ地。単色、グラデ廃止 */
-  --surface-1: #11151c; /* カード */
-  --surface-2: #171d26; /* カード内のくぼみ、入力欄 */
-  --line: #262e39; /* 標準ボーダー */
-  --line-strong: #38424e; /* 区切りの強調、フォーカス外周 */
-
-  /* 文字 */
-  --ink: #e9e4da; /* 主文字 */
-  --ink-2: #a9b0ba; /* 副文字 */
-  --ink-3: #7c8590; /* ラベル、目盛り */
-
-  /* ブランド */
-  --brand: #7fc0e8; /* 主ボタン、選択状態 */
-  --brand-dim: #4e7e9c; /* 非活性の選択 */
-
-  /* 意味色（状態にのみ使う） */
-  --positive: #55c1a0; /* 増加、照合一致 */
-  --warning: #e0a83e; /* 可処分マイナス見込み */
-  --critical: #e4573d; /* 実残高マイナス見込み */
-
-  /* チャートマーク */
-  --chart-actual: #3d93cc;
-  --chart-forecast: #2e6e9e;
-  --chart-trend: #a9b0ba;
-  --chart-positive: #2fa983;
-  --chart-warning: #c08828;
-
-  /* 形 */
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --radius-l: 16px;
-
-  /* 影（2 段のみ） */
-  --elev-0: none;
-  --elev-1: 0 8px 24px rgba(0, 0, 0, 0.45);
-
-  /* 書体 */
+  color-scheme: light;
+  --bg: #fff;
+  --sidebar: #f4f5f7;
+  --surface-1: #fff;
+  --surface-2: #f2f2f5;
+  --stripe: #f8f9fa;
+  --line: rgb(17 24 39 / 8%);
+  --line-strong: rgb(17 24 39 / 20%);
+  --overlay: rgb(17 24 39 / 35%);
+  --ink: #18191c;
+  --ink-2: #555861;
+  --ink-3: #666b76;
+  --brand: #2b5b84;
+  --brand-hover: #1f4769;
+  --brand-selection: rgb(43 91 132 / 10%);
+  --on-brand: #fff;
+  --positive: #247a3c;
+  --warning: #80531e;
+  --critical: #c62828;
+  --rim: 0 1px 2px rgb(0 0 0 / 5%), 0 0 0 0.5px rgb(0 0 0 / 7%);
+  --elev-1: var(--rim), 0 8px 24px rgb(17 24 39 / 12%);
   --font-ui: "IBM Plex Sans JP", system-ui, sans-serif;
-  --font-data: "IBM Plex Mono", monospace;
 }
 
-* {
-  box-sizing: border-box;
-  border-color: var(--line);
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #141517;
+    --sidebar: #1c1d21;
+    --surface-1: #24262b;
+    --surface-2: #1c1d21;
+    --stripe: #191a1e;
+    --line: rgb(255 255 255 / 8%);
+    --line-strong: rgb(255 255 255 / 22%);
+    --overlay: rgb(0 0 0 / 62%);
+    --ink: #f0f1f4;
+    --ink-2: #a0a4ae;
+    --ink-3: #969ba6;
+    --brand: #7faed6;
+    --brand-hover: #9ac1e2;
+    --brand-selection: rgb(127 174 214 / 14%);
+    --on-brand: #141517;
+    --positive: #52c978;
+    --warning: #e5b778;
+    --critical: #f07171;
+    --rim: 0 1px 3px rgb(0 0 0 / 35%), 0 0 0 0.5px rgb(255 255 255 / 8%);
+    --elev-1: var(--rim), 0 8px 24px rgb(0 0 0 / 38%);
+  }
 }
 
 html,
 body {
   min-width: 0;
-  overflow-x: hidden;
 }
 
 body {
@@ -111,6 +108,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
+  accent-color: var(--brand);
 }
 
 #root {
@@ -130,23 +128,25 @@ body {
   display: none;
 }
 
-input,
-select,
-button,
-textarea {
-  font: inherit;
-}
-
-/* 数字・日付は Mono + tabular-nums で組む */
 @utility font-data {
-  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
 
-/* 横スクロールする数値は、IBM Plex Mono の文字が行高を超えて
- * 縦スクロールを生まないようにする（overflow-x: auto は y も auto にする）。 */
-.font-data.overflow-x-auto {
-  line-height: 1.5;
+@utility page-title {
+  @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+
+@utility ledger-table {
+  @apply text-left;
+  & thead {
+    @apply border-y border-line bg-stripe text-xs text-ink-2;
+  }
+  & th {
+    @apply font-medium;
+  }
+  & tbody tr {
+    @apply border-b border-line;
+  }
 }
 
 /* キーボード操作時の可視フォーカス */
@@ -160,56 +160,7 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/*
- * 初回リビール（C-2 モーション原則）。ダッシュボード初回ロードの 3 段
- * （判定 → チャート → リスト）を各 60ms ずらしてフェード+4px 上昇させる。
- * データを持たないマウント時の一度きりの演出であり、ループやホバー発光はしない。
- */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes reveal-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.reveal-stage-1,
-.reveal-stage-2,
-.reveal-stage-3 {
-  animation: reveal-up 240ms ease-out both;
-}
-
-.reveal-stage-1 {
-  animation-delay: 0ms;
-}
-
-.reveal-stage-2 {
-  animation-delay: 60ms;
-}
-
-.reveal-stage-3 {
-  animation-delay: 120ms;
-}
-
-/*
- * ダイアログの開閉フィードバック（150〜200ms ease-out）。Radix の Presence が
- * data-state="closed" のアニメーション完了を待ってからアンマウントするため、
- * プレーン CSS の @keyframes だけで成立する（追加ライブラリなし）。
- * transform ではなく scale/opacity を使い、ボトムシート化のための translate
- * 上書き（dashboard.tsx の確定ダイアログ）と衝突させない。
- */
+/* Radix waits for the closing animation before unmounting the dialog. */
 @keyframes dialog-overlay-in {
   from {
     opacity: 0;
@@ -281,12 +232,6 @@ textarea:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-stage-1,
-  .reveal-stage-2,
-  .reveal-stage-3 {
-    animation-name: reveal-fade;
-  }
-
   .dialog-content {
     animation-name: dialog-fade-in;
   }
