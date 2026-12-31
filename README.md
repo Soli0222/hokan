@@ -37,6 +37,10 @@
 
 - [Helm chart](charts/hokan/README.md)：Kubernetes への配置と values（ingress ホストは hokan.pstr.space）
 - デプロイ設定・DNS・Keycloak クライアントの実登録は pke リポジトリで管理します。
+- コンテナは API の起動前に DB を移行・検証します。初回は、空の DB でも既存の DB でも、従来の SQL 履歴の未適用分だけを適用し、そのスキーマが移行時点の契約と一致することを確認して Prisma 8 用の署名を記録します。署名済みならこの初回処理は繰り返しません。手動の `prisma db sign` は不要です。
+- 初回更新の前に DB をバックアップしてください。契約の検証に失敗した場合、API は起動しません。DB を初期化せず、起動ログで差分を確認してください。
+
+スキーマの変更時は `packages/db` で `prisma contract emit` を実行し、`prisma migration plan --from <直前の移行ディレクトリ名> --name <変更名>` で作成された移行とスナップショットを確認して `migrations/` にコミットします。従来の `prisma/migrations/` は初回移行のため変更せずに残します。
 
 ## ライセンス
 

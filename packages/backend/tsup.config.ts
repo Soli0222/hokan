@@ -10,5 +10,5 @@ export default defineConfig({
   outDir: "dist",
   bundle: true,
   noExternal: ["@hokan/db", "@hokan/shared"],
-  external: ["@prisma/client"],
+  external: ["@prisma/orm-postgres"],
 });

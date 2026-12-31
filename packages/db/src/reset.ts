@@ -1,33 +1,13 @@
-import type { PrismaClient } from "./generated/prisma/client.mts";
-
-const DATA_TABLES = [
-  "valuations",
-  "disposals",
-  "items",
-];
-
-const AUTH_TABLES = ["auth_sessions", "api_tokens"];
-
-function buildTruncateSql(tables: string[]) {
-  const joined = tables.map((table) => `"${table}"`).join(",\n    ");
-  return `
-  TRUNCATE TABLE
-    ${joined}
-  RESTART IDENTITY CASCADE
-`;
-}
-
-const TRUNCATE_DATA_TABLES_SQL = buildTruncateSql(DATA_TABLES);
-const TRUNCATE_TABLES_SQL = buildTruncateSql([...DATA_TABLES, ...AUTH_TABLES]);
+import type { PrismaClient } from "./client";
 
 export async function resetDatabase(prisma: PrismaClient) {
-  await prisma.$executeRawUnsafe(TRUNCATE_TABLES_SQL);
+  await prisma.execute(prisma.raw.sql`TRUNCATE TABLE valuations, disposals, items, auth_sessions, api_tokens RESTART IDENTITY CASCADE`.affectedCount().build());
 }
 
 export async function resetDatabaseForE2e(prisma: PrismaClient) {
-  await prisma.$executeRawUnsafe(TRUNCATE_DATA_TABLES_SQL);
+  await prisma.execute(prisma.raw.sql`TRUNCATE TABLE valuations, disposals, items RESTART IDENTITY CASCADE`.affectedCount().build());
 }
 
 export async function resetAuth(prisma: PrismaClient) {
-  await prisma.$executeRawUnsafe(buildTruncateSql(AUTH_TABLES));
+  await prisma.execute(prisma.raw.sql`TRUNCATE TABLE auth_sessions, api_tokens RESTART IDENTITY CASCADE`.affectedCount().build());
 }

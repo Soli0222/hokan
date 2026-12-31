@@ -20,13 +20,12 @@
     "@hokan/db": "workspace:*",
     "@hokan/shared": "workspace:*",
     "@playwright/test": "^1.66.1",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "pg": "^8.23.1",
     "prettier": "3.10.3",
-    "prisma": "^8.0.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0"
   }

@@ -245,7 +245,13 @@ jobs:
           # Copy the performance benchmark inputs so base and head run the same
           # tests, Vitest config, and Makefile target.
           mkdir -p base/packages/backend/src/performance
-          cp -R head/packages/backend/src/performance/. base/packages/backend/src/performance/
+          # The pre-upgrade benchmark has the same scenarios and sample counts,
+          # but its seed queries require the Prisma 7 client.
+          if grep -q '"@prisma/orm-postgres"' base/packages/db/package.json; then
+            cp -R head/packages/backend/src/performance/. base/packages/backend/src/performance/
+          else
+            cp head/packages/backend/src/performance/report.ts base/packages/backend/src/performance/
+          fi
           cp head/packages/backend/vitest.performance.config.ts base/packages/backend/vitest.performance.config.ts
           cp head/Makefile base/Makefile
 
