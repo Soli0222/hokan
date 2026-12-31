@@ -17,7 +17,7 @@
   "packages/backend/src/schemas/fields.ts": "6630356d10f75f476933cdddd1022c4fc8579d086f0a6d75c848222f554c4fd7",
   "packages/backend/src/schemas/items.ts": "773b412a149a7408ed475d155f46fad141e682e5ae13f65e8edae40c03b40948",
   "packages/backend/src/services/data-transfer.ts": "e3644ecb4a9debba80a318d3dfc613652d46a3ca88bd9e23701943a931e1e015",
-  "packages/backend/src/services/items.ts": "0cd1c62192e3e0f1eab91759e343a45c2802368800439a3ca25a1e783128a542",
+  "packages/backend/src/services/items.ts": "9248d6e58419b733144b0fbd677518d5dcd98960f814f56f2f5f159a913a8a0e",
   "packages/shared/src/constants/items.ts": "48279e05012034cd5ff15e0ba39fbb5d5d249aa5a6cc93e1f8e747f9af40f162",
   "packages/shared/src/constants/limits.ts": "f843d88e48be593aeeeb6593c9d4824c8d824321d5439dd3a9ad585765185bc5",
   "packages/shared/src/index.ts": "d30c67f02b357d60f60717e2af8716ea96de3ca2883a7f931a152b41958e4e71",

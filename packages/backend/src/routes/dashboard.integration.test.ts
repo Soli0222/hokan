@@ -10,6 +10,7 @@ it("summarizes owned items using the latest valuation by date and creation time"
     necessityTier: "dormant",
   });
   const gift = await testPrisma.orm.public.Item.create({ name: "Gift", category: "game" });
+  await testPrisma.orm.public.Item.create({ name: "Unvalued", category: "game", purchasePrice: 250 });
   const disposed = await testPrisma.orm.public.Item.create({
     name: "Disposed",
     category: "other",
@@ -28,12 +29,14 @@ it("summarizes owned items using the latest valuation by date and creation time"
   const response = await app.request("/api/dashboard");
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({
-    ownedCount: 2,
-    ownedPurchaseTotal: 1000,
+    ownedCount: 3,
+    ownedPurchaseTotal: 1250,
     ownedEstimatedResaleTotal: 700,
-    ownedEffectiveCostTotal: 400,
+    ownedEffectiveCostTotal: 650,
     dormantCount: 1,
-    heldOver180DaysCount: 2,
-    categories: [{ category: "game", ownedCount: 2, purchaseTotal: 1000, estimatedResaleTotal: 700 }],
+    dormantPurchaseTotal: 1000,
+    dormantEstimatedResaleTotal: 600,
+    heldOver180DaysCount: 3,
+    categories: [{ category: "game", ownedCount: 3, purchaseTotal: 1250, estimatedResaleTotal: 700 }],
   });
 });

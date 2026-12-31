@@ -289,28 +289,38 @@ export async function listDisposals(prisma: PrismaClient) {
 }
 
 export async function getDashboard(prisma: PrismaClient): Promise<DashboardResponse> {
-  // The dashboard needs one estimate per owned item, not its full history.
-  const items = await prisma.query(prisma.raw.sql`
-    SELECT i.category::text AS category,
-           i.necessity_tier::text AS "necessityTier",
-           i.purchase_price AS "purchasePrice",
-           i.last_confirmed_on AS "lastConfirmedOn",
-           v.estimated_resale_price AS "estimatedResalePrice"
-    FROM items AS i
-    LEFT JOIN (
-      SELECT DISTINCT ON (item_id) item_id, estimated_resale_price
+  // An outer join can repeatedly scan the latest-valuation rows when PostgreSQL
+  // underestimates the owned count. Read both projections from the same snapshot.
+  const { items, latest } = await prisma.transaction(async (tx) => {
+    const items = await tx.query(prisma.raw.sql`
+      SELECT id, category::text AS category,
+             necessity_tier::text AS "necessityTier",
+             purchase_price AS "purchasePrice",
+             last_confirmed_on AS "lastConfirmedOn"
+      FROM items
+      WHERE status = 'owned'
+    `.returnsRow({
+      id: "pg/uuid@1",
+      category: "pg/text@1",
+      necessityTier: { codecId: "pg/text@1", nullable: true },
+      purchasePrice: { codecId: "pg/int4@1", nullable: true },
+      lastConfirmedOn: { codecId: "pg/date-string@1", nullable: true },
+    }).build());
+    const latest = items.length === 0 ? [] : await tx.query(prisma.raw.sql`
+      SELECT DISTINCT ON (item_id) item_id AS "itemId", estimated_resale_price AS "estimatedResalePrice"
       FROM valuations
       ORDER BY item_id, estimated_on DESC, created_at DESC
-    ) AS v ON v.item_id = i.id
-    WHERE i.status = 'owned'
-  `.returnsRow({
-    category: "pg/text@1",
-    necessityTier: { codecId: "pg/text@1", nullable: true },
-    purchasePrice: { codecId: "pg/int4@1", nullable: true },
-    lastConfirmedOn: { codecId: "pg/date-string@1", nullable: true },
-    estimatedResalePrice: { codecId: "pg/int4@1", nullable: true },
-  }).build());
-  return summarizeOwnedItems(items);
+    `.returnsRow({
+      itemId: "pg/uuid@1",
+      estimatedResalePrice: "pg/int4@1",
+    }).build());
+    return { items, latest };
+  }, { isolationLevel: "RepeatableRead" });
+  const resale = new Map(latest.map((valuation) => [valuation.itemId, valuation.estimatedResalePrice]));
+  return summarizeOwnedItems(items.map((item) => ({
+    ...item,
+    estimatedResalePrice: resale.get(item.id) ?? null,
+  })));
 }
 
 export async function getSellCandidates(prisma: PrismaClient, shortfall: number): Promise<SellCandidatesResponse> {
