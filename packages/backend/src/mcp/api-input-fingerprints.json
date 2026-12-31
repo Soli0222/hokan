@@ -17,12 +17,12 @@
   "packages/backend/src/schemas/fields.ts": "6630356d10f75f476933cdddd1022c4fc8579d086f0a6d75c848222f554c4fd7",
   "packages/backend/src/schemas/items.ts": "773b412a149a7408ed475d155f46fad141e682e5ae13f65e8edae40c03b40948",
   "packages/backend/src/services/data-transfer.ts": "e3644ecb4a9debba80a318d3dfc613652d46a3ca88bd9e23701943a931e1e015",
-  "packages/backend/src/services/items.ts": "c825fc9649d00dd35b590d410f9b89b74263ba1c096133d5ef085bdf1846b850",
+  "packages/backend/src/services/items.ts": "0cd1c62192e3e0f1eab91759e343a45c2802368800439a3ca25a1e783128a542",
   "packages/shared/src/constants/items.ts": "48279e05012034cd5ff15e0ba39fbb5d5d249aa5a6cc93e1f8e747f9af40f162",
   "packages/shared/src/constants/limits.ts": "f843d88e48be593aeeeb6593c9d4824c8d824321d5439dd3a9ad585765185bc5",
   "packages/shared/src/index.ts": "d30c67f02b357d60f60717e2af8716ea96de3ca2883a7f931a152b41958e4e71",
   "packages/shared/src/lib/dates.ts": "776c2a8268719488b6fe8cb98a00639961e41e28daa86e8dd9c1a2cc74e1a5d4",
-  "packages/shared/src/lib/item-metrics.ts": "916a2e737b326ed40e35fcb374750b59eacd142bd3ebf2496b6dd15d86541997",
+  "packages/shared/src/lib/item-metrics.ts": "e32cb1e27b1154eca3f01ce2451a8a81312de79fceba7153cf5f76c48a1a30e7",
   "packages/shared/src/types/api.ts": "c9d4f40687faa326511feb2e18c6a9650981a16d7e543e8f2e69087a44eb7b79",
   "packages/shared/src/types/domain.ts": "7c526728866d772ecb500e85af8ad9adafeca571cd2f831495f45b693d4635b2"
 }

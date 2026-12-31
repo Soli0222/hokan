@@ -1,10 +1,10 @@
 import {
   compareInventoryOrder,
   needsInventoryConfirmation,
-  computeDashboardSummary,
   computeItemMetrics,
   daysBetween,
   selectSellCandidates,
+  summarizeOwnedItems,
   todayDateString,
   type CategoryContextResponse,
   type DashboardResponse,
@@ -289,30 +289,28 @@ export async function listDisposals(prisma: PrismaClient) {
 }
 
 export async function getDashboard(prisma: PrismaClient): Promise<DashboardResponse> {
-  // Load the full related tables once rather than looking up valuations per item.
-  const { items, disposals, valuations } = await prisma.transaction(async (tx) => {
-    const items = await tx.orm.public.Item
-      .select("id", "category", "necessityTier", "acquiredOn", "purchasePrice", "status", "lastConfirmedOn")
-      .all();
-    const disposals = await tx.orm.public.Disposal.all();
-    const valuations = await tx.orm.public.Valuation.all();
-    return { items, disposals, valuations };
-  }, { isolationLevel: "RepeatableRead" });
-  const disposalByItem = new Map(disposals.map((row) => [row.itemId, toDisposal(row)]));
-  const valuationsByItem = new Map<string, Valuation[]>();
-  for (const row of valuations) {
-    const valuation = toValuation(row);
-    const itemValuations = valuationsByItem.get(row.itemId);
-    if (itemValuations) itemValuations.push(valuation);
-    else valuationsByItem.set(row.itemId, [valuation]);
-  }
-  return computeDashboardSummary(
-    items.map((item) => ({
-      item,
-      disposal: disposalByItem.get(item.id) ?? null,
-      valuations: valuationsByItem.get(item.id) ?? [],
-    })),
-  );
+  // The dashboard needs one estimate per owned item, not its full history.
+  const items = await prisma.query(prisma.raw.sql`
+    SELECT i.category::text AS category,
+           i.necessity_tier::text AS "necessityTier",
+           i.purchase_price AS "purchasePrice",
+           i.last_confirmed_on AS "lastConfirmedOn",
+           v.estimated_resale_price AS "estimatedResalePrice"
+    FROM items AS i
+    LEFT JOIN (
+      SELECT DISTINCT ON (item_id) item_id, estimated_resale_price
+      FROM valuations
+      ORDER BY item_id, estimated_on DESC, created_at DESC
+    ) AS v ON v.item_id = i.id
+    WHERE i.status = 'owned'
+  `.returnsRow({
+    category: "pg/text@1",
+    necessityTier: { codecId: "pg/text@1", nullable: true },
+    purchasePrice: { codecId: "pg/int4@1", nullable: true },
+    lastConfirmedOn: { codecId: "pg/date-string@1", nullable: true },
+    estimatedResalePrice: { codecId: "pg/int4@1", nullable: true },
+  }).build());
+  return summarizeOwnedItems(items);
 }
 
 export async function getSellCandidates(prisma: PrismaClient, shortfall: number): Promise<SellCandidatesResponse> {
