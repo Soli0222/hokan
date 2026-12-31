@@ -36,7 +36,7 @@ export function Switch({
         aria-hidden="true"
         className={cn(
           "inline-block h-4 w-4 transform rounded-full bg-ink transition-transform",
-          checked ? "translate-x-6 bg-[#0B0E13]" : "translate-x-1 bg-ink-3",
+          checked ? "translate-x-6 bg-on-brand" : "translate-x-1 bg-ink-3",
         )}
       />
     </button>

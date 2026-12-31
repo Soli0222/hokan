@@ -98,64 +98,68 @@ export function InventoryPage() {
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">棚卸し</h1>
-      <div className="flex flex-wrap items-center gap-3">
-        <Select aria-label="カテゴリ" value={category} onChange={(e) => changeFilter("category", e.target.value)}>
+      <h1 className="page-title">棚卸し</h1>
+      <div className="grid grid-cols-2 items-center gap-2 rounded-m bg-stripe p-3 sm:flex sm:flex-wrap sm:gap-3">
+        <Select aria-label="カテゴリ" className="sm:w-auto" value={category} onChange={(e) => changeFilter("category", e.target.value)}>
           <option value="">カテゴリ: すべて</option>
           {ITEM_CATEGORIES.map((c) => (
             <option key={c} value={c}>{ITEM_CATEGORY_LABELS[c as ItemCategoryValue]}</option>
           ))}
         </Select>
-        <Select aria-label="保管場所" value={location} onChange={(e) => changeFilter("location", e.target.value)}>
+        <Select aria-label="保管場所" className="sm:w-auto" value={location} onChange={(e) => changeFilter("location", e.target.value)}>
           <option value="">保管場所: すべて</option>
           <option value="unset">未設定</option>
           {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
         </Select>
-        <span className="text-sm text-ink-3">残り {remaining} / 全 {total}</span>
+        <span className="col-span-2 text-sm text-ink-2 font-data sm:ml-auto">残り {remaining} / 全 {total}</span>
       </div>
 
       {loading ? <div className="text-sm text-ink-3">読み込み中…</div> : null}
       {error ? <div className="text-sm text-critical">{error}</div> : null}
 
-      {items.filter((item) => !doneIds.has(item.id)).map((item) => (
-        <Card key={item.id} className="grid gap-3 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="truncate font-medium">{item.name}</div>
-              <div className="text-xs text-ink-3">
-                {ITEM_CATEGORY_LABELS[item.category as ItemCategoryValue] ?? item.category}
-                {item.location ? ` · ${item.location}` : " · 場所未設定"}
-                {` · 最終確認 ${formatDateWithYear(item.lastConfirmedOn)}`}
-                {` · ${formatYen(item.purchasePrice)}`}
+      {remaining > 0 && (
+        <ul className="divide-y divide-line border-y border-line">
+          {items.filter((item) => !doneIds.has(item.id)).map((item) => (
+            <li key={item.id} className="grid gap-3 px-3 py-4 even:bg-stripe">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="break-words font-medium">{item.name}</div>
+                  <div className="text-xs text-ink-3 font-data">
+                    {ITEM_CATEGORY_LABELS[item.category as ItemCategoryValue] ?? item.category}
+                    {item.location ? ` · ${item.location}` : " · 場所未設定"}
+                    {item.lastConfirmedOn ? ` · 最終確認 ${formatDateWithYear(item.lastConfirmedOn)}` : " · 未確認"}
+                    {` · ${formatYen(item.purchasePrice)}`}
+                  </div>
+                </div>
+                {item.necessityTier ? (
+                  <StatusChip tone={item.necessityTier === "dormant" ? "warning" : "default"}>
+                    {NECESSITY_TIER_LABELS[item.necessityTier as NecessityTierValue]}
+                  </StatusChip>
+                ) : null}
               </div>
-            </div>
-            {item.necessityTier ? (
-              <StatusChip tone={item.necessityTier === "dormant" ? "warning" : "default"}>
-                {NECESSITY_TIER_LABELS[item.necessityTier as NecessityTierValue]}
-              </StatusChip>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              aria-label="必要度"
-              className="w-auto"
-              value={tierDrafts[item.id] ?? item.necessityTier ?? ""}
-              onChange={(e) => setTierDrafts((d) => ({ ...d, [item.id]: e.target.value }))}
-            >
-              <option value="">必要度: 変更なし</option>
-              {NECESSITY_TIERS.map((t) => (
-                <option key={t} value={t}>{NECESSITY_TIER_LABELS[t as NecessityTierValue]}</option>
-              ))}
-            </Select>
-            <Button variant="primary" disabled={busy === item.id} onClick={() => confirm(item.id)}>
-              確認した
-            </Button>
-            <Button variant="secondary" onClick={() => navigate(`/items/${item.id}?disposal=open`)}>手放した</Button>
-            <Button variant="ghost" onClick={() => navigate(`/items/${item.id}`)}>編集</Button>
-            <Button variant="ghost" onClick={() => skip(item.id)}>スキップ</Button>
-          </div>
-        </Card>
-      ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  aria-label="必要度"
+                  className="w-auto"
+                  value={tierDrafts[item.id] ?? item.necessityTier ?? ""}
+                  onChange={(e) => setTierDrafts((d) => ({ ...d, [item.id]: e.target.value }))}
+                >
+                  <option value="">必要度: 変更なし</option>
+                  {NECESSITY_TIERS.map((t) => (
+                    <option key={t} value={t}>{NECESSITY_TIER_LABELS[t as NecessityTierValue]}</option>
+                  ))}
+                </Select>
+                <Button variant="primary" disabled={busy === item.id} onClick={() => confirm(item.id)}>
+                  確認した
+                </Button>
+                <Button variant="secondary" onClick={() => navigate(`/items/${item.id}?disposal=open`)}>手放した</Button>
+                <Button variant="ghost" onClick={() => navigate(`/items/${item.id}`)}>編集</Button>
+                <Button variant="ghost" onClick={() => skip(item.id)}>スキップ</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {data && remaining === 0 ? (
         <Card className="p-6 text-center text-sm text-ink-3">棚卸し対象はすべて確認済みです。</Card>

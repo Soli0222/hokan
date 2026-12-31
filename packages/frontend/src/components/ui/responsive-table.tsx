@@ -56,6 +56,7 @@ export function ResponsiveTable<T>({
   rowKey,
   emptyMessage = "データがありません。",
   mobileRow,
+  onRowClick,
   footer,
   mobileFooter,
   breakpoint = 768,
@@ -66,6 +67,7 @@ export function ResponsiveTable<T>({
   rowKey: (row: T) => string;
   emptyMessage?: string;
   mobileRow?: (row: T) => ReactNode;
+  onRowClick?: (row: T) => void;
   footer?: ReactNode;
   mobileFooter?: ReactNode;
   breakpoint?: number;
@@ -84,9 +86,9 @@ export function ResponsiveTable<T>({
 
   return (
     <TableWrapper>
-      <Table className={cn("w-full", className)}>
+      <Table className={cn("ledger-table w-full", className)}>
         <thead>
-          <tr className="border-b border-line text-left text-xs font-medium text-ink-3">
+          <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
@@ -107,7 +109,13 @@ export function ResponsiveTable<T>({
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-line">
+              <tr
+                key={rowKey(row)}
+                className={cn("even:bg-stripe", onRowClick && "cursor-pointer hover:bg-brand-selection focus-within:bg-brand-selection")}
+                onClick={onRowClick ? (event) => {
+                  if (!(event.target instanceof Element && event.target.closest("a,button"))) onRowClick(row);
+                } : undefined}
+              >
                 {columns.map((column) => (
                   <td
                     key={column.key}
