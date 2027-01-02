@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1](https://github.com/Soli0222/hokan/compare/0.4.0...0.4.1) (2027-01-02)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update node @fontsource/ibm-plex-sans-jp to ^6.0.1 ([#139](https://github.com/Soli0222/hokan/issues/139)) ([5b8ae1c](https://github.com/Soli0222/hokan/commit/5b8ae1c936ef8971abcd239101c5a1b4151ad271))
+* **deps:** update node lucide-react to ^1.97.0 ([#142](https://github.com/Soli0222/hokan/issues/142)) ([9570342](https://github.com/Soli0222/hokan/commit/95703423ea76ff2ede55945531a43edda9545d56))
+* **deps:** update node tsx to ^4.23.18 ([#141](https://github.com/Soli0222/hokan/issues/141)) ([87174e4](https://github.com/Soli0222/hokan/commit/87174e4a9f935ff5f1d0b38d562c7bb99706b4dc))
+* **deps:** update node typescript-eslint to ^8.79.0 ([#138](https://github.com/Soli0222/hokan/issues/138)) ([753d149](https://github.com/Soli0222/hokan/commit/753d1497cc06427ef1e54e335a0883f74f816272))
+
 ## [0.4.0](https://github.com/Soli0222/hokan/compare/0.3.3...0.4.0) (2026-12-31)
 
 
